@@ -17,6 +17,7 @@
 
 #include "base/StackRelease.h"
 
+#include "bc_p2p_info/P2pNodeRecord.h"
 
 namespace codablecash {
 
@@ -27,6 +28,7 @@ CodablecashNetworkNodeConfig::CodablecashNetworkNodeConfig(const CodablecashNetw
 
 	this->genesisConfig = inst.genesisConfig != nullptr ? new GenesisBalanceConfig(*inst.genesisConfig) : nullptr;
 
+	this->protocol = inst.protocol;
 	this->host = inst.host != nullptr ? new UnicodeString(inst.host) : nullptr;
 	this->port = inst.port;
 	this->networkKeys = inst.networkKeys != nullptr ? dynamic_cast<NodeIdentifierSource*>(inst.networkKeys->copyData()) : nullptr;
@@ -40,6 +42,7 @@ CodablecashNetworkNodeConfig::CodablecashNetworkNodeConfig() {
 	this->finalizerConfig = nullptr;
 	this->genesisConfig = nullptr;
 
+	this->protocol = P2pNodeRecord::TCP_IP_V6;
 	this->host = nullptr;
 	this->port = 0;
 	this->networkKeys = NodeIdentifierSource::create();
@@ -62,18 +65,18 @@ void CodablecashNetworkNodeConfig::setSysConfig(const CodablecashSystemParam *sy
 }
 
 void CodablecashNetworkNodeConfig::setMinerConfig(const MiningConfig *minerConfig) noexcept {
-	delete this->minerConfig;
-	this->minerConfig = new MiningConfig(*minerConfig);
+	delete this->minerConfig, this->minerConfig = nullptr;
+	this->minerConfig = minerConfig != nullptr ? new MiningConfig(*minerConfig) : nullptr;
 }
 
-void CodablecashNetworkNodeConfig::setGenesisConfig(	const GenesisBalanceConfig *genesisConfig) noexcept {
+void CodablecashNetworkNodeConfig::setGenesisConfig(const GenesisBalanceConfig *genesisConfig) noexcept {
 	delete this->genesisConfig;
-	this->genesisConfig = new GenesisBalanceConfig(*genesisConfig);
+	this->genesisConfig = genesisConfig != nullptr ? new GenesisBalanceConfig(*genesisConfig) : nullptr;
 }
 
 void CodablecashNetworkNodeConfig::setFinalizerConfig(const FinalizerConfig *fconfig) noexcept {
 	delete this->finalizerConfig;
-	this->finalizerConfig = new FinalizerConfig(*fconfig);
+	this->finalizerConfig = fconfig != nullptr ? new FinalizerConfig(*fconfig): nullptr;
 }
 
 void CodablecashNetworkNodeConfig::setNetworkKey(const NodeIdentifierSource *keys) noexcept {
@@ -95,9 +98,18 @@ void CodablecashNetworkNodeConfig::setCanonicalName(const wchar_t *cname) noexce
 	this->canonicalName = new UnicodeString(cname);
 }
 
+void CodablecashNetworkNodeConfig::setCanonicalName(const UnicodeString *cname) noexcept {
+	delete this->canonicalName;
+	this->canonicalName = new UnicodeString(cname);
+}
+
 void CodablecashNetworkNodeConfig::setHost(const UnicodeString *host) {
 	delete this->host;
 	this->host = new UnicodeString(host);
+}
+
+void CodablecashNetworkNodeConfig::setProtocol(int protocol) noexcept {
+	this->protocol = protocol;
 }
 
 } /* namespace codablecash */

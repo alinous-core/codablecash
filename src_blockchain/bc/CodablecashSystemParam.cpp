@@ -72,7 +72,7 @@ CodablecashSystemParam::CodablecashSystemParam() {
 	this->ticketVoterFeeBasisPoint = 50;
 
 	this->voteBeforeNBlocks = 1;
-	this->voteBlockIncludeAfterNBlocks = 1; //
+	this->voteBlockIncludeAfterNBlocks = 2; //
 
 	this->votePerBlock = 5;
 

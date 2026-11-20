@@ -273,6 +273,26 @@ UnicodeString& UnicodeString::append(const int64_t v) noexcept
 	return *this;
 }
 
+UnicodeString& UnicodeString::append(const int value, const wchar_t *fmt) noexcept {
+	int v = value;
+	if(value < 0){
+		v = value * -1;
+		__append(L'-');
+	}
+
+	wchar_t buf[256] = {};
+	S_PRINTF(buf, sizeof(buff), fmt, v);
+
+	int len = Mem::wstrlen(buf);
+	for(int i = 0; i != len; ++i){
+		__append(buf[i]);
+	}
+
+	__closeString();
+
+	return *this;
+}
+
 UnicodeString* UnicodeString::replace(wchar_t last, wchar_t next) const noexcept {
 	UnicodeString *retStr =  new UnicodeString(L"");
 

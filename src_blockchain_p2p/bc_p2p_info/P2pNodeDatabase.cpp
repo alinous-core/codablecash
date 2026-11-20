@@ -155,12 +155,13 @@ bool P2pNodeDatabase::removeRecord(const NodeIdentifier *nodeId) {
 		}
 	}
 
-	removeCounterPartConnections(nodeId);
+	// removeCounterPartConnections(nodeId);
 
 	NodeIdentifierKey key(nodeId);
 	return this->nodesStore->remove(&key);
 }
 
+/*
 void P2pNodeDatabase::removeCounterPartConnections(const NodeIdentifier *nodeId) {
 	P2pNodeRecord* rec = findRecord(nodeId); __STP(rec);
 
@@ -176,7 +177,9 @@ void P2pNodeDatabase::removeCounterPartConnections(const NodeIdentifier *nodeId)
 		}
 	}
 }
+*/
 
+/*
 void P2pNodeDatabase::removeCounterPartZoneConnections(uint16_t zone, const NodeIdentifier *nodeId, P2PZoneConnectionInfo *zoneInfo) {
 	ArrayList<P2pNodeRecordReference>* list = zoneInfo->getReferenceList();
 
@@ -191,15 +194,15 @@ void P2pNodeDatabase::removeCounterPartZoneConnections(uint16_t zone, const Node
 			addRecord(record); // update
 		}
 	}
-}
+}*/
 
 void P2pNodeDatabase::connect(const NodeIdentifier *nodeId, const NodeIdentifier *nodeId2) {
 	P2pNodeRecord* record = findRecord(nodeId); __STP(record);
 	P2pNodeRecord* record2 = findRecord(nodeId2); __STP(record2);
 
 	if(record != nullptr && record2 != nullptr){
-		record->addConnectedNode(record2->getZone(), nodeId2);
-		record2->addConnectedNode(record->getZone(), nodeId);
+		//record->addConnectedNode(record2->getZone(), nodeId2);
+		//record2->addConnectedNode(record->getZone(), nodeId);
 
 		addRecord(record);
 		addRecord(record2);
@@ -222,7 +225,7 @@ void P2pNodeDatabase::importUnconnectedNode(const P2pNodeRecord *nodeRecord) {
 
 	if(record == nullptr){
 		P2pNodeRecord* newRecord = dynamic_cast<P2pNodeRecord*>(nodeRecord->copyData()); __STP(newRecord);
-		newRecord->stripConnections();
+		//newRecord->stripConnections();
 
 		addRecord(newRecord);
 	}

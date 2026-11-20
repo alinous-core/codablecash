@@ -130,6 +130,10 @@ set(srcmain
 set(srcsim
 	CodableSim.cpp
 )
+set(srcsimctrl
+	CodableSimCtrl.cpp
+)
+
 
 include_directories(${PROJECT_SOURCE_DIR}/src/)
 include_directories(${PROJECT_SOURCE_DIR}/src_blockchain/)
@@ -163,6 +167,9 @@ add_executable(codablecash ${srcmain})
 target_link_libraries(codablecash codablecashlib extlib pthread gmp)
 
 add_executable(codablesim ${srcsim})
+target_link_libraries(codablesim codablecashlib extlib pthread gmp)
+
+add_executable(codablesim_ctrl ${srcsimctrl})
 target_link_libraries(codablesim codablecashlib extlib pthread gmp)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "ReleaseTest")
@@ -210,7 +217,7 @@ add_custom_target(valgrind
 add_custom_target(valgrindp
 	COMMAND valgrind --leak-check=full
 		--xml=yes --xml-file=testall.%p.valgrind.xml --main-stacksize=83886080 --max-threads=1000 --fair-sched=yes
-		./testall -g TestSimnetClientGroup
+		./testall -g TestSimConfigGroup
 	
 	WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
 	)

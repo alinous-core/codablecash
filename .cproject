@@ -32,6 +32,8 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/codablecash/src_smartcontract_db}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/codablecash/src_blockchain_p2p}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/codablecash/src}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/src_smartcontract_modular}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/src_simnet}&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="gnu.cpp.compiler.option.preprocessor.def.261417299" name="Defined symbols (-D)" superClass="gnu.cpp.compiler.option.preprocessor.def" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="__TEST_CPP_UNIT__=1"/>
@@ -83,15 +85,17 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="src_smartcontract_vm|src_blockchain_p2p|src_blockchain|src_smartcontract|src_test|src_blockchain_mining|db_base_io_stream|src_ext|dbbase|src|src_smartcontract_db|src_db|__bookmarks_tests|__bookmarks|src_blockchain_analyzer|src_gen" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src_simnet|src_smartcontract_vm|src_blockchain_p2p|src_blockchain|src_smartcontract|src_smartcontract_modular|src_test|src_blockchain_mining|db_base_io_stream|src_ext|dbbase|src|src_smartcontract_db|src_db|__bookmarks_tests|__bookmarks|src_blockchain_analyzer|src_gen" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_blockchain"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_blockchain_p2p"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_db"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_ext"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_gen"/>
+						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_simnet"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_smartcontract"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_smartcontract_db"/>
+						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_smartcontract_modular"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_smartcontract_vm"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src_test"/>
 					</sourceEntries>

@@ -47,6 +47,7 @@ public:
 	const UnicodeString* getHost() const noexcept {
 		return this->host;
 	}
+	void setHost(const UnicodeString* host) noexcept;
 
 	IClientSocket* getConnection();
 

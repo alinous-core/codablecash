@@ -11,9 +11,13 @@
 
 #include "pubsub/IPubsubCommandListner.h"
 #include "pubsub/IPubsubCommandExecutor.h"
+#include "pubsub/CommandSubscriber.h"
 
 #include "pubsub_cmd/OkPubsubResponse.h"
 #include "pubsub_cmd/ErrorPubsubResponse.h"
+
+#include "ipconnect/IClientSocket.h"
+#include "ipconnect/ClientConnectionSourceDescriptor.h"
 
 #include "base_io/ByteBuffer.h"
 
@@ -105,7 +109,14 @@ AbstractCommandResponse* LoginPubSubCommand::execute(const PubSubId* pubsubId, I
 	listner->fireExecuteCommand(pubsubId, this);
 
 	// check & register dns
-	if(this->nodeNetInfo){
+	if(this->nodeNetInfo && this->subscriber != nullptr){
+		// update host ip
+		IClientSocket* con = this->subscriber->getSocket();
+		ClientConnectionSourceDescriptor* conDesc = con->getConnectionSourceDescriptor();
+		const UnicodeString* hostIp = conDesc->getHost();
+
+		this->nodeNetInfo->setHost(hostIp);
+
 		IPubsubCommandExecutor* executor = listner->getExecutor();
 		CodablecashNodeInstance* inst = dynamic_cast<CodablecashNodeInstance*>(executor);
 		P2pRequestProcessor* processer = inst->getP2pRequestProcessor();

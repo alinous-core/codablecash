@@ -35,7 +35,6 @@
 
 #include "bc_finalizer_pool/FinalizerPool.h"
 
-#include "bc_p2p_info/P2pDnsManager.h"
 #include "bc_p2p_info/P2pNodeRecord.h"
 
 #include "pubsub/PubSubId.h"
@@ -64,6 +63,7 @@
 #include "bc_p2p_cmd_network/NodeNetworkInfo.h"
 
 #include "base_timestamp/SystemTimestamp.h"
+#include "bc_p2p_info/P2pNodeDnsManager.h"
 
 
 namespace codablecash {
@@ -134,7 +134,7 @@ bool CodablecashNodeInstance::initBlankInstance(uint16_t zoneSelf, uint16_t numZ
 		BlockchainStatusCache cache(statusCacheBaseDir, this->param, &pool, tmpCacheBaseDir, this->logger);
 		cache.initBlankCache(zoneSelf, numZones);
 
-		P2pDnsManager p2pDatabase(this->baseDir);
+		P2pNodeDnsManager p2pDatabase(this->baseDir);
 		p2pDatabase.createBlankDatabase();
 
 		P2pRequestProcessor requestProcessor(this->baseDir, this->p2pManager, this->p2pDnsManager, this->param, this->logger);
@@ -171,7 +171,7 @@ void CodablecashNodeInstance::load() {
 
 	this->blockchain->setProcessor(this->centralProcessor);
 
-	this->p2pDnsManager = new P2pDnsManager(this->baseDir);
+	this->p2pDnsManager = new P2pNodeDnsManager(this->baseDir);
 	this->p2pDnsManager->open();
 }
 

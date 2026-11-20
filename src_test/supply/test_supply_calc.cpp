@@ -19,26 +19,25 @@ TEST_GROUP(TestSupplyCalcGroup) {
 static uint64_t atom = 10000 * 10000;
 
 static uint64_t secPerDay = 86400;
-static uint64_t secPerBlock = 5 * 60;
-static uint64_t firstReward = 64;
+static uint64_t secPerBlock = 150;
+static uint64_t firstReward = 168;
 
 static bool rewordChange(uint64_t height){
 	uint64_t blocksPerDay = secPerDay / secPerBlock;
-	uint64_t mod = height % (6144 / 2); // (blocksPerDay * 30);
+	uint64_t mod = height % (blocksPerDay * 20);
 
 	return mod == 0;
 }
 
 static uint64_t blockReword(uint64_t lastReward) {
-	return lastReward * 100 / 101
-			;
+	return (lastReward * 100) / 101;
 }
 
 TEST(TestSupplyCalcGroup, case01){
 
 	//FileOutputStream*
 
-	uint64_t total = 0;
+	uint64_t total = 0; // 14528820 * atom;
 
 	uint64_t days = 365 * 200;
 
@@ -63,11 +62,12 @@ TEST(TestSupplyCalcGroup, case01){
 	}
 
 	uint64_t noSupplyDays = height / blockPerDay;
-/*
-	printf("total : %lu\n", total / atom);
+
+	printf("total : %lu\n", 210000000);
+	printf("total mined: %lu\n", total / atom);
 	printf("last reward atom %lu\n", reward);
 	printf("last height %lu\n", height);
 	printf("noSupplyDays %lu, year %lu\n", noSupplyDays, noSupplyDays / 365);
-	*/
+
 }
 

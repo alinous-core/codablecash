@@ -242,6 +242,29 @@ TEST(TestUnicodeStringTestGroup, appendInt){
 	CHECK(str.equals(&str3));
 }
 
+TEST(TestUnicodeStringTestGroup, appendIntFmt01){
+	UnicodeString str(L"test");
+	UnicodeString str2(L"test123");
+
+	str.append(123, L"%d");
+	CHECK(str.equals(&str2));
+}
+
+TEST(TestUnicodeStringTestGroup, appendIntFmt02){
+	UnicodeString str(L"test");
+	UnicodeString str2(L"test-123");
+
+	str.append(-123, L"%d");
+	CHECK(str.equals(&str2));
+}
+
+TEST(TestUnicodeStringTestGroup, appendIntFmt03){
+	UnicodeString str(L"test");
+	UnicodeString str2(L"test-00123");
+
+	str.append(-123, L"%05d");
+	CHECK(str.equals(&str2));
+}
 
 TEST(TestUnicodeStringTestGroup, toCStr){
 	UnicodeString str(L"test");

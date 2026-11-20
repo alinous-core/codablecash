@@ -35,7 +35,7 @@ class FinalizerPool;
 class NodeIdentifierSource;
 class IInstanceMemberAllocator;
 class P2pRequestProcessor;
-class P2pDnsManager;
+class P2pNodeDnsManager;
 class P2pHandshake;
 class P2pNodeRecord;
 class NodeIdentifier;
@@ -94,7 +94,7 @@ public:
 	P2pRequestProcessor* getP2pRequestProcessor() const noexcept {
 		return this->p2pRequestProcessor;
 	}
-	P2pDnsManager* getP2pDnsManager() const noexcept {
+	P2pNodeDnsManager* getP2pDnsManager() const noexcept {
 		return this->p2pDnsManager;
 	}
 
@@ -166,7 +166,7 @@ private:
 
 	// P2P Request processor
 	P2pRequestProcessor* p2pRequestProcessor;
-	P2pDnsManager* p2pDnsManager;
+	P2pNodeDnsManager* p2pDnsManager;
 
 	ISystemLogger* logger;
 

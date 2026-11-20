@@ -25,7 +25,9 @@
 
 #include "bc/ExceptionThrower.h"
 
+#include "bc_network_instance/CodablecashNetworkNodeConfig.h"
 
+#include "bc_network/NodeIdentifierSource.h"
 namespace codablecash {
 
 ZoneInstanceConfig::ZoneInstanceConfig(const ZoneInstanceConfig &inst) {
@@ -35,6 +37,7 @@ ZoneInstanceConfig::ZoneInstanceConfig(const ZoneInstanceConfig &inst) {
 	this->name = inst.name != nullptr ? new UnicodeString(inst.name) : nullptr;
 	this->protocol = inst.protocol;
 	this->port = inst.port;
+	this->host = inst.host != nullptr ? new UnicodeString(inst.host) : nullptr;
 }
 
 ZoneInstanceConfig::ZoneInstanceConfig() {
@@ -44,6 +47,7 @@ ZoneInstanceConfig::ZoneInstanceConfig() {
 	this->name = nullptr;
 	this->protocol = P2pNodeRecord::TCP_IP_V6;
 	this->port = 0;
+	this->host = nullptr;
 }
 
 ZoneInstanceConfig::~ZoneInstanceConfig() {
@@ -51,6 +55,7 @@ ZoneInstanceConfig::~ZoneInstanceConfig() {
 	delete this->minerConfig;
 	delete this->fconfig;
 	delete this->name;
+	delete this->host;
 }
 
 void ZoneInstanceConfig::setGenesisConfig(const GenesisBalanceConfig *genConfig) {
@@ -73,8 +78,18 @@ void ZoneInstanceConfig::setName(const UnicodeString *name) {
 	this->name = new UnicodeString(*name);
 }
 
+void ZoneInstanceConfig::setName(const wchar_t *name) {
+	UnicodeString str(name);
+	setName(&str);
+}
+
 void ZoneInstanceConfig::setProtocol(int protocol) {
 	this->protocol = protocol;
+}
+
+void ZoneInstanceConfig::setHost(const UnicodeString *host) {
+	delete this->host;
+	this->host = new UnicodeString(*host);
 }
 
 void ZoneInstanceConfig::setPort(int port) {
@@ -89,6 +104,13 @@ JsonObject* ZoneInstanceConfig::toJsonObject() const {
 		JsonValuePair* pair = new JsonValuePair();
 		pair->setKey(new JsonStringValue(L"name"));
 		pair->setValue(new JsonStringValue(this->name));
+		configObj->add(pair);
+	}
+	// host
+	{
+		JsonValuePair* pair = new JsonValuePair();
+		pair->setKey(new JsonStringValue(L"host"));
+		pair->setValue(new JsonStringValue(this->host));
 		configObj->add(pair);
 	}
 	// protocol
@@ -144,6 +166,16 @@ ZoneInstanceConfig* ZoneInstanceConfig::fromJson(const JsonObject *jobj) {
 		ExceptionThrower<SimnetConfigException>::throwExceptionIfCondition(value == nullptr, L"name of the Zone Instance must be String type.", __FILE__, __LINE__);
 		config->setName(value->getValue());
 	}
+	// host
+	pair = jobj->get(L"host");
+	if(pair != nullptr){
+		AbstractJsonObject* av = pair->getValue();
+		JsonStringValue* value = dynamic_cast<JsonStringValue*>(av);
+
+		ExceptionThrower<SimnetConfigException>::throwExceptionIfCondition(value == nullptr, L"host of the Zone Instance must be String type.", __FILE__, __LINE__);
+		config->setHost(value->getValue());
+	}
+
 	pair = jobj->get(L"protocol");
 	if(pair != nullptr){
 		AbstractJsonObject* av = pair->getValue();
@@ -195,6 +227,27 @@ ZoneInstanceConfig* ZoneInstanceConfig::fromJson(const JsonObject *jobj) {
 	}
 
 	return __STP_MV(config);
+}
+
+CodablecashNetworkNodeConfig* ZoneInstanceConfig::toNetworkConfig(const CodablecashSystemParam* param, const NodeIdentifierSource* keys) const {
+	CodablecashNetworkNodeConfig* nwconf = new CodablecashNetworkNodeConfig(); __STP(nwconf);
+
+	nwconf->setSysConfig(param);
+
+	nwconf->setMinerConfig(this->minerConfig);
+	nwconf->setFinalizerConfig(this->fconfig);
+	nwconf->setGenesisConfig(this->genConfig);
+
+	nwconf->setProtocol(this->protocol);
+	nwconf->setPort(this->port);
+	ExceptionThrower<SimnetConfigException>::throwExceptionIfCondition(this->host == nullptr, L"Host can't be null.", __FILE__, __LINE__);
+	nwconf->setHost(this->host);
+
+	nwconf->setNetworkKey(keys);
+	ExceptionThrower<SimnetConfigException>::throwExceptionIfCondition(this->name == nullptr, L"Name can't be null.", __FILE__, __LINE__);
+	nwconf->setCanonicalName(this->name);
+
+	return __STP_MV(nwconf);
 }
 
 } /* namespace codablecash */

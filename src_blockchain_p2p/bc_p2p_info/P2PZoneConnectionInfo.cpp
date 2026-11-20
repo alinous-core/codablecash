@@ -15,7 +15,7 @@
 #include "base/StackRelease.h"
 
 namespace codablecash {
-
+/*
 P2PZoneConnectionInfo::P2PZoneConnectionInfo(const P2PZoneConnectionInfo &inst) {
 	this->list = new ArrayList<P2pNodeRecordReference>();
 
@@ -122,5 +122,6 @@ void P2PZoneConnectionInfo::removeConnectedNode(const NodeIdentifier *nodeId) {
 		delete this->list->remove(index);
 	}
 }
+*/
 
 } /* namespace codablecash */

@@ -48,6 +48,11 @@ public:
 	}
 	void setFinalizerConfig(const FinalizerConfig* fconfig) noexcept;
 
+	void setProtocol(int protocol) noexcept;
+	int getProtocol() const noexcept {
+		return this->protocol;
+	}
+
 	void setHost(const UnicodeString* host);
 	const UnicodeString* getHost() const noexcept {
 		return this->host;
@@ -68,6 +73,7 @@ public:
 	NodeIdentifier getNodeId() const noexcept;
 
 	void setCanonicalName(const wchar_t* cname) noexcept;
+	void setCanonicalName(const UnicodeString* cname) noexcept;
 	const UnicodeString* getCanonicalName() const noexcept {
 		return this->canonicalName;
 	}
@@ -79,6 +85,7 @@ private:
 
 	GenesisBalanceConfig* genesisConfig;
 
+	int protocol;
 	int port;
 	UnicodeString* host;
 	NodeIdentifierSource* networkKeys;

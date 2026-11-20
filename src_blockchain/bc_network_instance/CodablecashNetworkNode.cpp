@@ -31,14 +31,13 @@
 #include "bc_p2p/BlochchainP2pManager.h"
 
 #include "bc_p2p_info/P2pNodeRecord.h"
-#include "bc_p2p_info/P2pDnsManager.h"
-
 #include "bc_p2p_processor/P2pRequestProcessor.h"
 
 #include "bc_memorypool/MemoryPool.h"
 #include "bc_memorypool/MemPoolTransaction.h"
 
 #include "bc_finalizer_pool/FinalizerPool.h"
+#include "bc_p2p_info/P2pNodeDnsManager.h"
 
 
 namespace codablecash {
@@ -78,12 +77,9 @@ bool CodablecashNetworkNode::initBlank(uint16_t zoneSelf, int numZones) {
 	return bl;
 }
 
-bool CodablecashNetworkNode::generateNetwork(uint16_t zoneSelf, int numZones) {
-	CodablecashNodeInstance inst(this->baseDir, this->logger, this->nwconfig->getSysConfig());
-	bool bl = inst.initBlankInstance(zoneSelf, numZones);
-
+bool CodablecashNetworkNode::generateNetwork(uint16_t zoneSelf) {
 	const GenesisBalanceConfig* gconfig = this->nwconfig->getGenesisConfig();
-	bl = bl && (gconfig != nullptr);
+	bool bl =  (gconfig != nullptr);
 
 	if(bl){
 		CodablecashNodeInstance* inst = new CodablecashNodeInstance(this->baseDir, this->logger, this->nwconfig->getSysConfig()); __STP(inst);
@@ -169,7 +165,7 @@ void CodablecashNetworkNode::maintainNetwork() {
 }
 
 void CodablecashNetworkNode::initDatabase(ArrayList<P2pNodeRecord> *seedList) {
-	P2pDnsManager* dnsManager = this->inst->getP2pDnsManager();
+	P2pNodeDnsManager* dnsManager = this->inst->getP2pDnsManager();
 	int numZones = this->inst->getNumZones();
 
 	int maxLoop = seedList->size();

@@ -157,4 +157,10 @@ P2pNodeRecord* NodeNetworkInfo::toP2pNodeRecord() const noexcept {
 
 	return __STP_MV(record);
 }
+
+void NodeNetworkInfo::setHost(const UnicodeString *host) noexcept {
+	delete this->host;
+	this->host = new UnicodeString(host);
+}
+
 } /* namespace codablecash */

@@ -36,6 +36,8 @@ public:
 	virtual bool isConnected() = 0;
 
 	virtual int getSocketType() = 0;
+
+	virtual ClientConnectionSourceDescriptor* getConnectionSourceDescriptor() const noexcept = 0;
 };
 
 } /* namespace codablecash */

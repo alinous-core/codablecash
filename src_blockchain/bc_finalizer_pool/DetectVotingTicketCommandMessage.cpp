@@ -110,7 +110,7 @@ void DetectVotingTicketCommandMessage::putTransaction(const BlockHeader *header2
 
 	// zone to mine trx
 	uint16_t voteBeforeNBlocks = config->getVoteBeforeNBlocks(this->height);
-	uint16_t voteBlockIncludeAfterNBlocks = config->getVoteBlockIncludeAfterNBlocks(this->height);
+	//uint16_t voteBlockIncludeAfterNBlocks = config->getVoteBlockIncludeAfterNBlocks(this->height);
 
 	// block to vote
 	uint64_t height2Vote = header2vote->getHeight();

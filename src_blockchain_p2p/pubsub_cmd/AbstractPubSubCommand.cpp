@@ -60,10 +60,12 @@ namespace codablecash {
 
 AbstractPubSubCommand::AbstractPubSubCommand(const AbstractPubSubCommand &inst) {
 	this->type = inst.type;
+	this->subscriber = inst.subscriber;
 }
 
 AbstractPubSubCommand::AbstractPubSubCommand(uint32_t type) {
 	this->type = type;
+	this->subscriber = nullptr;
 }
 
 AbstractPubSubCommand::~AbstractPubSubCommand() {
@@ -185,6 +187,10 @@ UnicodeString* AbstractPubSubCommand::getString(ByteBuffer* in) const noexcept {
 
 int AbstractPubSubCommand::stringSize(const UnicodeString* str) const noexcept {
 	return PubsubUtils::stringSize(str);
+}
+
+void AbstractPubSubCommand::setCommandSubscriber(CommandSubscriber *subscriber) noexcept {
+	this->subscriber = subscriber;
 }
 
 } /* namespace codablecash */

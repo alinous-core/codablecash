@@ -34,6 +34,8 @@
 
 #include "json_object/JsonObject.h"
 
+#include "sim/SimnetConfigException.h"
+#include "sim/SimulatorExcetion.h"
 
 using namespace codablecash;
 
@@ -99,6 +101,8 @@ TEST(TestSimConfigGroup, case01){
 		UnicodeString name(L"node.codablecash.org");
 		conf->setName(&name);
 		conf->setPort(18080);
+		UnicodeString hostName(L"myhost");
+		conf->setHost(&hostName);
 		conf->setProtocol(P2pNodeRecord::TCP_IP_V4);
 	}
 
@@ -112,8 +116,91 @@ TEST(TestSimConfigGroup, case01){
 
 	ZoneInstanceConfig* cfg = ZoneInstanceConfig::fromJson(dynamic_cast<JsonObject*>(parsedObj)); __STP(cfg);
 
-	//JsonHandler
-	// JsonArrayObject
+	JsonObject* jobj2 = cfg->toJsonObject(); __STP(jobj2);
+	UnicodeString* json2 = jobj2->toString(); __STP(json2);
+
+	bool bl = json->equals(json2);
+	CHECK(bl == true);
+}
+
+TEST(TestSimConfigGroup, case02){
+	File projectFolder = this->env->testCaseDir();
+
+	DebugDefaultLogger logger;
+	logger.addSection(ISystemLogger::DEBUG_NODE_TRANSFER_RESPONSE);
+	logger.addSection(ISystemLogger::DEBUG_TRX_MEMPOOL_REGISTER);
+
+	CodablecashSystemParam param;
+	DebugCodablecashSystemParamSetup::setupConfig02(param);
+
+	// wallet
+	UnicodeString pass(L"changeit");
+	PasswordEncoder enc(&pass);
+	WalletConfig walletConfig;
+	File* dirWallet00 = projectFolder.get(L"wallet00"); __STP(dirWallet00);
+	NetworkWallet* wallet = NetworkWallet::createNewWallet(dirWallet00, &pass, 0, 10, &logger, &param, &walletConfig); __STP(wallet);
 
 
+	ZoneInstanceConfig* conf = new ZoneInstanceConfig(); __STP(conf);
+
+	{
+		// genesis address
+		AddressDescriptor* desc = wallet->getAddressDescriptor(0, 0); __STP(desc);
+
+		GenesisBalanceConfig gconfig;
+		BalanceUnit amount(1000L * 10000L * 10000L);
+		gconfig.addBalance(amount, desc);
+		conf->setGenesisConfig(&gconfig);
+	}
+	{
+		// mining
+		MiningConfig minerConfig;
+		AddressDescriptor* desc2 = wallet->getAddressDescriptor(0, 1); __STP(desc2);
+		minerConfig.setAddressDescriptor(desc2);
+		minerConfig.setCalclatorType(MiningConfig::TYPE_DEBUG);
+
+		minerConfig.setProtocol(P2pNodeRecord::TCP_IP_V6);
+		UnicodeString host(L"127.0.0.1");
+		minerConfig.setServerHost(&host);
+		minerConfig.setPort(1111);
+
+		conf->setMiningConfig(&minerConfig);
+	}
+	{
+		// finalizer
+		FinalizerConfig fconfig;
+		NodeIdentifierSource* voteSource = NodeIdentifierSource::create(); __STP(voteSource);
+		fconfig.setVoterSource(voteSource);
+		conf->setFinalizerConfig(&fconfig);
+	}
+
+	{
+		UnicodeString name(L"node.codablecash.org");
+		conf->setName(&name);
+		conf->setPort(18080);
+		UnicodeString hostName(L"myhost");
+		conf->setHost(&hostName);
+		conf->setProtocol(P2pNodeRecord::TCP_IP_V6);
+	}
+
+	JsonObject* jobj = conf->toJsonObject(); __STP(jobj);
+	UnicodeString* json = jobj->toString(); __STP(json);
+
+	JsonHandler handler;
+	handler.loadString(json);
+
+	AbstractJsonObject* parsedObj = handler.parse(); __STP(parsedObj);
+
+	ZoneInstanceConfig* cfg = ZoneInstanceConfig::fromJson(dynamic_cast<JsonObject*>(parsedObj)); __STP(cfg);
+
+	JsonObject* jobj2 = cfg->toJsonObject(); __STP(jobj2);
+	UnicodeString* json2 = jobj2->toString(); __STP(json2);
+
+	bool bl = json->equals(json2);
+	CHECK(bl == true);
+}
+
+TEST(TestSimConfigGroup, caseException){
+	testException<SimnetConfigException>();
+	testException<SimulatorExcetion>();
 }

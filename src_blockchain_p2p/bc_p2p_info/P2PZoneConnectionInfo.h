@@ -10,6 +10,7 @@
 
 #include "base/ArrayList.h"
 
+
 namespace alinous {
 class ByteBuffer;
 }
@@ -20,6 +21,7 @@ namespace codablecash {
 class P2pNodeRecordReference;
 class NodeIdentifier;
 
+/*
 class P2PZoneConnectionInfo {
 public:
 	P2PZoneConnectionInfo(const P2PZoneConnectionInfo& inst);
@@ -43,7 +45,9 @@ private:
 private:
 	ArrayList<P2pNodeRecordReference>* list;
 };
-
+ */
 } /* namespace codablecash */
+
+
 
 #endif /* BC_P2P_INFO_P2PZONECONNECTIONINFO_H_ */

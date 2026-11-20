@@ -52,8 +52,8 @@ public:
 	void updateP2pRecord(const P2pNodeRecord *nodeRecord);
 
 private:
-	void removeCounterPartConnections(const NodeIdentifier* nodeId);
-	void removeCounterPartZoneConnections(uint16_t zone, const NodeIdentifier* nodeId, P2PZoneConnectionInfo* zoneInfo);
+	//void removeCounterPartConnections(const NodeIdentifier* nodeId);
+	//void removeCounterPartZoneConnections(uint16_t zone, const NodeIdentifier* nodeId, P2PZoneConnectionInfo* zoneInfo);
 
 	void addZoneIndex(const P2pNodeRecord *record);
 	void removeZoneIndex(const P2pNodeRecord *record);

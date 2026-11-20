@@ -107,6 +107,14 @@ public:
 	 * File functions
 	 */
 	static int random() noexcept;
+
+	/**************************************************************************
+	 * NW functions
+	 */
+	static UnicodeString* getHostname() noexcept;
+	static ArrayList<UnicodeString>* getIpAddress(const UnicodeString* hostname, bool ipv6);
+	static UnicodeString* getHostFromIp(const UnicodeString* ip);
+	static UnicodeString* getHostFromIpv6(const UnicodeString* ipv6);
 };
 
 }

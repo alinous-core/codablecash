@@ -5,7 +5,6 @@
  *      Author: iizuka
  */
 
-#include "bc_p2p_info/P2pDnsManager.h"
 #include "bc_p2p_info/P2pNodeDatabase.h"
 #include "bc_p2p_info/P2pNodeRecord.h"
 
@@ -26,35 +25,36 @@
 #include "bc_p2p_cmd_client/DownloadDnsInfoCommandResponse.h"
 
 #include "bc_p2p_cmd_network/NodeNetworkInfo.h"
+#include "bc_p2p_info/P2pNodeDnsManager.h"
 namespace codablecash {
 
-P2pDnsManager::P2pDnsManager(const File* baseDir) {
+P2pNodeDnsManager::P2pNodeDnsManager(const File* baseDir) {
 	this->database = new P2pNodeDatabase(baseDir);
 	this->mutex = new SysMutex();
 }
 
-P2pDnsManager::~P2pDnsManager() {
+P2pNodeDnsManager::~P2pNodeDnsManager() {
 	delete this->database;
 	delete this->mutex;
 }
 
-void P2pDnsManager::createBlankDatabase() {
+void P2pNodeDnsManager::createBlankDatabase() {
 	this->database->createBlankDatabase();
 }
 
-void P2pDnsManager::open() {
+void P2pNodeDnsManager::open() {
 	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
 
 	this->database->open();
 }
 
-void P2pDnsManager::close() {
+void P2pNodeDnsManager::close() {
 	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
 
 	this->database->close();
 }
 
-void P2pDnsManager::importSeeds(int numZone, const P2pNodeRecord *nodeRecord, ISystemLogger *logger) {
+void P2pNodeDnsManager::importSeeds(int numZone, const P2pNodeRecord *nodeRecord, ISystemLogger *logger) {
 	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
 
 	const UnicodeString* host = nodeRecord->getHost();
@@ -74,7 +74,7 @@ void P2pDnsManager::importSeeds(int numZone, const P2pNodeRecord *nodeRecord, IS
 	}
 }
 
-void P2pDnsManager::doImportSeeds(uint16_t zone, const UnicodeString *host, int port, ISystemLogger *logger) {
+void P2pNodeDnsManager::doImportSeeds(uint16_t zone, const UnicodeString *host, int port, ISystemLogger *logger) {
 	P2pClient client(zone, logger);
 	client.connectIpV6(host, port);
 
@@ -99,19 +99,19 @@ void P2pDnsManager::doImportSeeds(uint16_t zone, const UnicodeString *host, int 
 	}
 }
 
-ArrayList<P2pNodeRecord>* P2pDnsManager::getZoneRecords(uint16_t zone, int maxNum) {
+ArrayList<P2pNodeRecord>* P2pNodeDnsManager::getZoneRecords(uint16_t zone, int maxNum) {
 	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
 
 	return this->database->getZoneRecords(zone, maxNum);
 }
 
-bool P2pDnsManager::removeRecord(const NodeIdentifier *nodeId) {
+bool P2pNodeDnsManager::removeRecord(const NodeIdentifier *nodeId) {
 	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
 
 	return this->database->removeRecord(nodeId);
 }
 
-void P2pDnsManager::updateOrAddRecord(const NodeNetworkInfo *nodeNetInfo, ISystemLogger* logger) {
+void P2pNodeDnsManager::updateOrAddRecord(const NodeNetworkInfo *nodeNetInfo, ISystemLogger* logger) {
 	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
 
 	P2pNodeRecord* p2pNodeRecord = nodeNetInfo->toP2pNodeRecord(); __STP(p2pNodeRecord);

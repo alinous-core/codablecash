@@ -46,7 +46,7 @@
 
 namespace codablecash {
 
-P2pRequestProcessor::P2pRequestProcessor(const File* baseDir, BlochchainP2pManager* p2pManager, P2pDnsManager* p2pDnsManager, CodablecashSystemParam* config, ISystemLogger* logger) {
+P2pRequestProcessor::P2pRequestProcessor(const File* baseDir, BlochchainP2pManager* p2pManager, P2pNodeDnsManager* p2pDnsManager, CodablecashSystemParam* config, ISystemLogger* logger) {
 	this->config = config;
 	this->logger = logger;
 

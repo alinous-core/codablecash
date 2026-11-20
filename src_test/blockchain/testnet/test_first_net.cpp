@@ -113,7 +113,8 @@ TEST(TestFirstNetGroup, case01){
 	{
 		// First
 		node01.setNodeName(L"node01");
-		node01.generateNetwork(0, 1); // zone 0
+		node01.initBlank(0, 1);
+		node01.generateNetwork(0); // zone 0
 
 		// after init
 		node01.startNetwork(&seeder, false);

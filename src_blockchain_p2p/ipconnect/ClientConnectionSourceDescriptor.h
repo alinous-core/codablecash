@@ -26,9 +26,13 @@ public:
 	ClientConnectionSourceDescriptor(uint8_t family, const UnicodeString* host, int port);
 	virtual ~ClientConnectionSourceDescriptor();
 
+	const UnicodeString* getHost() const noexcept {
+		return this->host;
+	}
+
 private:
 	uint8_t afFamily;
-	UnicodeString* host;
+	UnicodeString* host; // IP address string
 	int port;
 };
 

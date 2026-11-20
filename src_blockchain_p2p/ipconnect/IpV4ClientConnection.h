@@ -37,6 +37,10 @@ public:
 		return P2pNodeRecord::TCP_IP_V4;
 	}
 
+	virtual ClientConnectionSourceDescriptor* getConnectionSourceDescriptor() const noexcept {
+		return this->client;
+	}
+
 private:
 	SOCKET_ID sock;
 	ClientConnectionSourceDescriptor* client;

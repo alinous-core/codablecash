@@ -6,3 +6,4 @@ junit.xml
 .kdev4
 *.bkp
 
+/core

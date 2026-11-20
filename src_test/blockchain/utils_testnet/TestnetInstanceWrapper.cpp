@@ -92,7 +92,8 @@ void TestnetInstanceWrapper::setFinalizerConfig(const FinalizerConfig *fconfig) 
 
 void TestnetInstanceWrapper::initGenesis() {
 	this->node->setNetworkConfig(this->nwconfig);
-	this->node->generateNetwork(this->zone, 1);
+	this->node->initBlank(0, 1);
+	this->node->generateNetwork(this->zone);
 }
 
 void TestnetInstanceWrapper::initBlank() {

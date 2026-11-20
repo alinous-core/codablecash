@@ -13,8 +13,8 @@
 #include "base/StackRelease.h"
 
 #include "bc/CodablecashNodeInstance.h"
+#include "bc_p2p_info/P2pNodeDnsManager.h"
 
-#include "bc_p2p_info/P2pDnsManager.h"
 #include "bc_p2p_info/P2pNodeRecord.h"
 
 namespace codablecash {
@@ -35,7 +35,7 @@ DownloadDnsInfoCommand::~DownloadDnsInfoCommand() {
 }
 
 AbstractCommandResponse* DownloadDnsInfoCommand::executeAsClient(ClientNodeHandshake *clientHandshake, CodablecashNodeInstance *inst) const {
-	P2pDnsManager* p2pManager = inst->getP2pDnsManager();
+	P2pNodeDnsManager* p2pManager = inst->getP2pDnsManager();
 
 	DownloadDnsInfoCommandResponse* respose = new DownloadDnsInfoCommandResponse(); __STP(respose);
 

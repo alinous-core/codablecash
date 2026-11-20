@@ -115,6 +115,8 @@ void CommandSubscriberThread::handleCommand(IClientSocket *socket) {
 	buff->position(0);
 
 	AbstractPubSubCommand* cmd = AbstractPubSubCommand::createFromBinary(buff); __STP(cmd);
+	cmd->setCommandSubscriber(this->subscriber);
+
 	IPubsubCommandListner* listner = this->subscriber->getListner();
 
 	AbstractCommandResponse* response = cmd->execute(this->subscriber->getPubsubId() ,listner); __STP(response);

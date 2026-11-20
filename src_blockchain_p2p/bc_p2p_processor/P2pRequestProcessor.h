@@ -34,13 +34,13 @@ class PubSubId;
 class PendingProcessorCommandsQueue;
 class AbstractNodeCommand;
 class PendingCommandData;
-class P2pDnsManager;
+class P2pNodeDnsManager;
 
 class P2pRequestProcessor : public ICommandParameter {
 public:
 	static const constexpr wchar_t* BASE_DIR{L"p2pprocessor"};
 
-	P2pRequestProcessor(const File* baseDir, BlochchainP2pManager* p2pManager, P2pDnsManager* p2pDnsManager, CodablecashSystemParam* config, ISystemLogger* logger);
+	P2pRequestProcessor(const File* baseDir, BlochchainP2pManager* p2pManager, P2pNodeDnsManager* p2pDnsManager, CodablecashSystemParam* config, ISystemLogger* logger);
 	virtual ~P2pRequestProcessor();
 
 	void createBlank(CodablecashNodeInstance* inst);
@@ -70,7 +70,7 @@ public:
 		return this->p2pManager;
 	}
 
-	P2pDnsManager* getP2pDnsManager() const noexcept {
+	P2pNodeDnsManager* getP2pDnsManager() const noexcept {
 		return this->p2pDnsManager;
 	}
 
@@ -107,7 +107,7 @@ private:
 	CodablecashSystemParam* config;
 	ISystemLogger* logger;
 	BlochchainP2pManager* p2pManager;
-	P2pDnsManager* p2pDnsManager;
+	P2pNodeDnsManager* p2pDnsManager;
 
 	NodeIdentifierSource* networkKey;
 

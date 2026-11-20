@@ -5,8 +5,8 @@
  *      Author: iizuka
  */
 
-#ifndef BC_P2P_INFO_P2PDNSMANAGER_H_
-#define BC_P2P_INFO_P2PDNSMANAGER_H_
+#ifndef BC_P2P_INFO_P2PNODEDNSMANAGER_H_
+#define BC_P2P_INFO_P2PNODEDNSMANAGER_H_
 
 #include "base/ArrayList.h"
 
@@ -26,10 +26,10 @@ class ISystemLogger;
 class NodeIdentifier;
 class NodeNetworkInfo;
 
-class P2pDnsManager {
+class P2pNodeDnsManager {
 public:
-	explicit P2pDnsManager(const File* baseDir);
-	virtual ~P2pDnsManager();
+	explicit P2pNodeDnsManager(const File* baseDir);
+	virtual ~P2pNodeDnsManager();
 
 	void createBlankDatabase();
 	void open();
@@ -53,4 +53,4 @@ private:
 
 } /* namespace codablecash */
 
-#endif /* BC_P2P_INFO_P2PDNSMANAGER_H_ */
+#endif /* BC_P2P_INFO_P2PNODEDNSMANAGER_H_ */

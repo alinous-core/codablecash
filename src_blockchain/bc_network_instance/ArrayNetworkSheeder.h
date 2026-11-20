@@ -19,9 +19,11 @@ public:
 
 	virtual ArrayList<P2pNodeRecord>* getSeedNodes() const noexcept;
 
-	void addRecord(const P2pNodeRecord* record) noexcept;
-
 	virtual int getNumZones() const noexcept;
+
+	virtual void addRecord(const P2pNodeRecord* record) noexcept;
+	bool hasRecord(const P2pNodeRecord* record);
+
 
 private:
 	ArrayList<P2pNodeRecord>* list;

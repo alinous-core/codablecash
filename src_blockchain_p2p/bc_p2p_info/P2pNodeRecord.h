@@ -46,8 +46,8 @@ public:
 	void setCanonicalName(const UnicodeString* cname);
 	void setAddress(const UnicodeString* host, int port);
 
-	void addConnectedNode(uint16_t zone, const NodeIdentifier* nodeId);
-	void removeConnectedNode(uint16_t zone, const NodeIdentifier* nodeId);
+	//void addConnectedNode(uint16_t zone, const NodeIdentifier* nodeId);
+	// void removeConnectedNode(uint16_t zone, const NodeIdentifier* nodeId);
 
 	uint16_t getZone() const noexcept {
 		return this->zone;
@@ -87,17 +87,18 @@ public:
 
 	void updateLastupdatedTime() noexcept;
 
-	ArrayList<P2PZoneConnectionInfo>* getConnectionZoneList() const noexcept {
-		return this->list;
-	}
+//	ArrayList<P2PZoneConnectionInfo>* getConnectionZoneList() const noexcept {
+//		return this->list;
+//	}
 
-	void stripConnections() noexcept;
+	//void stripConnections() noexcept;
 
 	UnicodeString* toString() const noexcept;
 
+	bool nodeIdEquals(const P2pNodeRecord* rec) const noexcept;
 
-private:
-	P2PZoneConnectionInfo* getZoneInfo(uint16_t zone) noexcept;
+//private:
+//	P2PZoneConnectionInfo* getZoneInfo(uint16_t zone) noexcept;
 
 private:
 	uint16_t zone;
@@ -111,7 +112,7 @@ private:
 	uint64_t lastUpdatedTime;
 	uint64_t createdTime;
 
-	ArrayList<P2PZoneConnectionInfo>* list;
+	//ArrayList<P2PZoneConnectionInfo>* list;
 };
 
 } /* namespace codablecash */

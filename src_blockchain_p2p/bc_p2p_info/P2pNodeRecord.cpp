@@ -35,6 +35,7 @@ P2pNodeRecord::P2pNodeRecord(const P2pNodeRecord &inst) {
 	this->lastUpdatedTime = inst.lastUpdatedTime;
 	this->createdTime = inst.createdTime;
 
+	/*
 	this->list = new ArrayList<P2PZoneConnectionInfo>();
 
 	int maxLoop = inst.list->size();
@@ -42,7 +43,7 @@ P2pNodeRecord::P2pNodeRecord(const P2pNodeRecord &inst) {
 		P2PZoneConnectionInfo* ref = inst.list->get(i);
 
 		this->list->addElement(new P2PZoneConnectionInfo(*ref));
-	}
+	}*/
 }
 
 P2pNodeRecord::P2pNodeRecord() {
@@ -56,7 +57,7 @@ P2pNodeRecord::P2pNodeRecord() {
 	this->lastUpdatedTime = Os::getTimestampLong();
 	this->createdTime = this->lastUpdatedTime;
 
-	this->list = new ArrayList<P2PZoneConnectionInfo>();
+	// this->list = new ArrayList<P2PZoneConnectionInfo>();
 }
 
 P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifier *nodeId, const UnicodeString* canonicalName, const wchar_t* host, int port) {
@@ -78,8 +79,8 @@ P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifi
 }
 
 P2pNodeRecord::~P2pNodeRecord() {
-	this->list->deleteElements();
-	delete this->list;
+	//this->list->deleteElements();
+	//delete this->list;
 
 	delete this->nodeId;
 	delete this->canonicalName;
@@ -106,6 +107,7 @@ int P2pNodeRecord::binarySize() const {
 	total += sizeof(this->lastUpdatedTime);
 	total += sizeof(this->createdTime);
 
+	/*
 	int maxLoop = this->list->size();
 	total += sizeof(uint16_t);
 
@@ -113,7 +115,7 @@ int P2pNodeRecord::binarySize() const {
 		P2PZoneConnectionInfo* ref = this->list->get(i);
 
 		total += ref->binarySize();
-	}
+	}*/
 
 	return total;
 }
@@ -138,6 +140,7 @@ void P2pNodeRecord::toBinary(ByteBuffer *out) const {
 	out->putLong(this->lastUpdatedTime);
 	out->putLong(this->createdTime);
 
+	/*
 	int maxLoop = this->list->size();
 	out->putShort(maxLoop);
 
@@ -145,7 +148,7 @@ void P2pNodeRecord::toBinary(ByteBuffer *out) const {
 		P2PZoneConnectionInfo* ref = this->list->get(i);
 
 		ref->toBinary(out);
-	}
+	}*/
 }
 
 P2pNodeRecord* P2pNodeRecord::fromBinary(ByteBuffer *in) {
@@ -168,6 +171,7 @@ P2pNodeRecord* P2pNodeRecord::fromBinary(ByteBuffer *in) {
 	inst->lastUpdatedTime = in->getLong();
 	inst->createdTime = in->getLong();
 
+	/*
 	int maxLoop = in->getShort();
 	for(int i = 0; i != maxLoop; ++i){
 		P2PZoneConnectionInfo* ref = P2PZoneConnectionInfo::fromBinary(in); __STP(ref);
@@ -175,6 +179,7 @@ P2pNodeRecord* P2pNodeRecord::fromBinary(ByteBuffer *in) {
 
 		inst->list->addElement(__STP_MV(ref));
 	}
+	*/
 
 	return __STP_MV(inst);
 }
@@ -200,6 +205,7 @@ void P2pNodeRecord::setAddress(const UnicodeString *host, int port) {
 	this->port = port;
 }
 
+/*
 void P2pNodeRecord::addConnectedNode(uint16_t zone, const NodeIdentifier *nodeId) {
 	P2PZoneConnectionInfo* zoneInfo = getZoneInfo(zone);
 	zoneInfo->addConnectedNode(nodeId);
@@ -213,11 +219,13 @@ void P2pNodeRecord::removeConnectedNode(uint16_t zone, const NodeIdentifier *nod
 
 	updateLastupdatedTime();
 }
+*/
 
 void P2pNodeRecord::updateLastupdatedTime() noexcept {
 	this->lastUpdatedTime = Os::getTimestampLong();
 }
 
+/*
 P2PZoneConnectionInfo* P2pNodeRecord::getZoneInfo(uint16_t zone) noexcept {
 	if(this->list->size() <= zone){
 		int maxLoop = zone + 1;
@@ -227,7 +235,7 @@ P2PZoneConnectionInfo* P2pNodeRecord::getZoneInfo(uint16_t zone) noexcept {
 	}
 
 	return this->list->get(zone);
-}
+}*/
 
 UnicodeString* P2pNodeRecord::toString() const noexcept {
 	UnicodeString* str = new UnicodeString(L""); __STP(str);
@@ -260,9 +268,14 @@ UnicodeString* P2pNodeRecord::toString() const noexcept {
 	return __STP_MV(str);
 }
 
+/*
 void P2pNodeRecord::stripConnections() noexcept {
 	this->list->deleteElements();
 	this->list->reset();
+}*/
+
+bool P2pNodeRecord::nodeIdEquals(const P2pNodeRecord *rec) const noexcept {
+	return this->nodeId->equals(rec->nodeId);
 }
 
 } /* namespace codablecash */

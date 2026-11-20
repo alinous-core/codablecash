@@ -14,13 +14,19 @@
 #elseif _WIN32
 
 #else
+
 #include <unistd.h>
 #include <stdio.h>
 #include <sys/stat.h>
 #include <sys/time.h>
+#include <sys/types.h>
+#include <sys/socket.h>
 #include <dirent.h>
 #include <fcntl.h>
 #include <time.h>
+#include <netdb.h>
+
+#include <arpa/inet.h>
 #endif
 
 #include <random>
@@ -401,6 +407,108 @@ int Os::random() noexcept {
 	::srand(::time(0));
 
 	return ::rand();
+}
+
+UnicodeString* Os::getHostname() noexcept {
+	char hostname[512];
+	Mem::memset(hostname, 0, sizeof(hostname));
+
+	::gethostname(hostname, sizeof(hostname));
+
+	UnicodeString* hoststr = new UnicodeString(hostname);
+	return hoststr;
+}
+
+ArrayList<UnicodeString>* Os::getIpAddress(const UnicodeString *hostname, bool ipv6) {
+	const char* str_hostname = hostname->toCString();
+	StackArrayRelease<const char> __hostName(str_hostname);
+
+	struct addrinfo hints, *info;
+	memset(&hints, 0, sizeof(hints));
+
+	hints.ai_family = ipv6 ? AF_INET6 : AF_INET;
+	hints.ai_socktype = SOCK_STREAM;
+
+	int res = ::getaddrinfo(str_hostname, NULL, &hints, &info);
+
+	ArrayList<UnicodeString>* list = new ArrayList<UnicodeString>();
+	struct addrinfo* p = info;
+	while(p != nullptr){
+		if(info->ai_family == AF_INET6){
+			struct sockaddr_in6 *ipv6 = (struct sockaddr_in6 *)p->ai_addr;
+			void *addr = &(ipv6->sin6_addr);
+
+			char ipstr[INET6_ADDRSTRLEN];
+
+			inet_ntop(info->ai_family, addr, ipstr, sizeof(ipstr));
+
+			UnicodeString* ret = new UnicodeString(ipstr);
+			list->addElement(ret);
+		}
+		else{
+			struct in_addr addr;
+			addr.s_addr = ((struct sockaddr_in *)(p->ai_addr))->sin_addr.s_addr;
+
+			const char* ip = inet_ntoa(addr);
+			UnicodeString* ret = new UnicodeString(ip);
+			list->addElement(ret);
+		}
+
+		p = p->ai_next;
+	}
+
+	freeaddrinfo(info);
+
+	return list;
+}
+
+UnicodeString* Os::getHostFromIp(const UnicodeString *ipv4) {
+	int index = ipv4->indexOf(L':');
+	if(index >= 0){
+		return getHostFromIpv6(ipv4);
+	}
+
+	const char* str_ipv4 = ipv4->toCString();
+	StackArrayRelease<const char> __hostName(str_ipv4);
+
+    struct sockaddr_in sa;
+    char host[NI_MAXHOST];
+    char serv[NI_MAXSERV];
+
+    memset(&sa, 0, sizeof(sa));
+    sa.sin_family = AF_INET;
+    sa.sin_port = htons(80);
+    inet_pton(AF_INET, str_ipv4, &sa.sin_addr);
+
+    int ret = ::getnameinfo((struct sockaddr *)&sa, sizeof(sa),
+                        host, sizeof(host),
+                        serv, sizeof(serv),
+                        0);
+
+    UnicodeString* h = new UnicodeString(host);
+    return h;
+}
+
+UnicodeString* Os::getHostFromIpv6(const UnicodeString *ipv6) {
+	const char* str_ipv6 = ipv6->toCString();
+	StackArrayRelease<const char> __hostName(str_ipv6);
+
+    struct sockaddr_in6 sa;
+    char host[NI_MAXHOST];
+    char serv[NI_MAXSERV];
+
+    memset(&sa, 0, sizeof(sa));
+    sa.sin6_family = AF_INET6;
+    sa.sin6_port = htons(80);
+    inet_pton(AF_INET6, str_ipv6, &sa.sin6_addr);
+
+    int ret = ::getnameinfo((struct sockaddr *)&sa, sizeof(sa),
+                        host, sizeof(host),
+                        serv, sizeof(serv),
+                        0);
+
+    UnicodeString* h = new UnicodeString(host);
+    return h;
 }
 
 }

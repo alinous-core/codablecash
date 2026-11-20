@@ -19,9 +19,8 @@
 #include "ipconnect/IClientSocket.h"
 #include "ipconnect/StackConnectionCloser.h"
 
-#include "bc_p2p_info/P2pDnsManager.h"
-
 #include "base/StackRelease.h"
+#include "bc_p2p_info/P2pNodeDnsManager.h"
 
 namespace codablecash {
 
@@ -57,7 +56,7 @@ void DnsCheckCommandMessage::checkAndRegister(P2pRequestProcessor* processor, IS
 	}
 
 	// dns check
-	P2pDnsManager* dnsManager = processor->getP2pDnsManager();
+	P2pNodeDnsManager* dnsManager = processor->getP2pDnsManager();
 	dnsManager->updateOrAddRecord(this->nodeNetInfo, logger);
 }
 

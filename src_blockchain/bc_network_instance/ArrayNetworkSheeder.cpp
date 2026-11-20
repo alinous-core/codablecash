@@ -34,7 +34,26 @@ ArrayList<P2pNodeRecord>* ArrayNetworkSheeder::getSeedNodes() const noexcept {
 }
 
 void ArrayNetworkSheeder::addRecord(const P2pNodeRecord *record) noexcept {
-	this->list->addElement(dynamic_cast<P2pNodeRecord*>(record->copyData()));
+	if(!hasRecord(record)){
+		this->list->addElement(dynamic_cast<P2pNodeRecord*>(record->copyData()));
+	}
+}
+
+bool ArrayNetworkSheeder::hasRecord(const P2pNodeRecord *record) {
+	bool ret = false;
+
+	uint16_t zone = record->getZone();
+
+	int maxLoop = this->list->size();
+	for(int i = 0; i != maxLoop; ++i){
+		const P2pNodeRecord* rec = this->list->get(i);
+		if(rec->getZone() == zone && rec->nodeIdEquals(record)){
+			ret = true;
+			break;
+		}
+	}
+
+	return ret;
 }
 
 int ArrayNetworkSheeder::getNumZones() const noexcept {

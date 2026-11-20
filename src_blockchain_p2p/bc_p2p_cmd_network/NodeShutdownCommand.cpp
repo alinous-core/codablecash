@@ -28,12 +28,12 @@
 #include "base_timestamp/SystemTimestamp.h"
 
 #include "base/StackRelease.h"
+#include "bc_p2p_info/P2pNodeDnsManager.h"
 
 #include "crypto/Schnorr.h"
 
 #include "bc_p2p_processor/P2pRequestProcessor.h"
 
-#include "bc_p2p_info/P2pDnsManager.h"
 
 namespace codablecash {
 
@@ -186,7 +186,7 @@ AbstractCommandResponse* NodeShutdownCommand::executeAsNode(BlockchainNodeHandsh
 }
 
 bool NodeShutdownCommand::updateShutdownNode(CodablecashNodeInstance *inst) const {
-	P2pDnsManager* dnsManager = inst->getP2pDnsManager();
+	P2pNodeDnsManager* dnsManager = inst->getP2pDnsManager();
 	bool removed = dnsManager->removeRecord(this->targetNodeId);
 
 	{

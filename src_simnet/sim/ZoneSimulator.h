@@ -11,6 +11,9 @@
 
 #include "base/ArrayList.h"
 
+namespace alinous {
+class File;
+}
 using namespace alinous;
 
 namespace codablecash {
@@ -21,21 +24,33 @@ class GenesisBalanceConfig;
 class MiningConfig;
 class FinalizerConfig;
 class JsonObject;
+class ZoneInstanceConfig;
+class ISystemLogger;
+class CodablecashSystemParam;
+class NodeIdentifierSource;
 
 class ZoneSimulator {
 public:
-	explicit ZoneSimulator(uint16_t zone, INetworkSeeder* seeder);
+	explicit ZoneSimulator(uint16_t zone, uint16_t numZones, INetworkSeeder* seeder, const File* baseDir, ISystemLogger* logger, const CodablecashSystemParam* param);
 	virtual ~ZoneSimulator();
 
 	void shutdown();
+	void init();
 
-	void firstInstance(const GenesisBalanceConfig* gen, const MiningConfig* minerConfig, const FinalizerConfig* fconfig, const UnicodeString* name);
+	void installNode(const ZoneInstanceConfig* config, const NodeIdentifierSource* idSource);
+
+	void initBlankNodes();
+	void generateNetwork();
 
 	JsonObject* makeJsonSettingObject();
 
 private:
+	const CodablecashSystemParam* param;
+	File* baseDir;
+	ISystemLogger* logger;
 	INetworkSeeder* seeder;
 	uint16_t zone;
+	uint16_t numZones;
 	ArrayList<InstanceSimulator>* list;
 };
 

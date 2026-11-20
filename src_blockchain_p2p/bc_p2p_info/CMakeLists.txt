@@ -2,7 +2,7 @@
 
 set(__src
 	NodeIdentifierDataFactory.cpp
-	P2pDnsManager.cpp
+	P2pNodeDnsManager.cpp
 	P2pNodeDatabase.cpp
 	P2pNodeRecord.cpp
 	P2pNodeRecordDataFactory.cpp

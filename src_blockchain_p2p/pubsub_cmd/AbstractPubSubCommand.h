@@ -24,6 +24,7 @@ class IClientSocket;
 class AbstractCommandResponse;
 class IPubsubCommandListner;
 class PubSubId;
+class CommandSubscriber;
 
 class AbstractPubSubCommand : public IBlockObject {
 public:
@@ -91,6 +92,8 @@ public:
 		return type;
 	}
 
+	void setCommandSubscriber(CommandSubscriber* subscriber) noexcept;
+
 protected:
 	void putString(ByteBuffer* out, const UnicodeString* str) const noexcept;
 	UnicodeString* getString(ByteBuffer* in) const noexcept;
@@ -98,6 +101,8 @@ protected:
 
 protected:
 	uint32_t type;
+	CommandSubscriber* subscriber;
+
 };
 
 } /* namespace codablecash */

@@ -21,8 +21,12 @@
 #include "ipconnect/IpV6ClientConnection.h"
 
 #include "bc/ExceptionThrower.h"
+#include "bc/BlockchainSoftwareVersion.h"
 
 #include "ipconnect/UnexpectedProtocolException.h"
+
+
+
 namespace codablecash {
 
 
@@ -36,9 +40,11 @@ NodeNetworkInfo::NodeNetworkInfo(const NodeNetworkInfo &inst) {
 	this->protocol = inst.protocol;
 	this->host = new UnicodeString(inst.host);
 	this->port = inst.port;
+
+	this->version = inst.version != nullptr ? new BlockchainSoftwareVersion(*inst.version) : nullptr;
 }
 
-NodeNetworkInfo::NodeNetworkInfo(uint16_t zone, const NodeIdentifier* nodeId,  const SystemTimestamp *timestamp, int protocol, const UnicodeString* host, uint32_t port) {
+NodeNetworkInfo::NodeNetworkInfo(uint16_t zone, const NodeIdentifier* nodeId,  const SystemTimestamp *timestamp, int protocol, const UnicodeString* host, uint32_t port, const BlockchainSoftwareVersion* version) {
 	this->zone = zone;
 	this->nodeId = dynamic_cast<NodeIdentifier*>(nodeId->copyData());
 	this->canonicalName = nullptr;
@@ -47,6 +53,8 @@ NodeNetworkInfo::NodeNetworkInfo(uint16_t zone, const NodeIdentifier* nodeId,  c
 	this->protocol = protocol;
 	this->host = host != nullptr ? new UnicodeString(*host) : new UnicodeString(L"");
 	this->port = port;
+
+	this->version = version != nullptr ? new BlockchainSoftwareVersion(*version) : nullptr;
 }
 
 NodeNetworkInfo::~NodeNetworkInfo() {
@@ -55,6 +63,8 @@ NodeNetworkInfo::~NodeNetworkInfo() {
 	delete this->timestamp;
 
 	delete this->host;
+
+	delete this->version;
 }
 
 void NodeNetworkInfo::setCanonicalName(const UnicodeString *str) noexcept {
@@ -66,6 +76,7 @@ int NodeNetworkInfo::binarySize() const {
 	BinaryUtils::checkNotNull(this->nodeId);
 	BinaryUtils::checkNotNull(this->timestamp);
 	BinaryUtils::checkNotNull(this->host);
+	BinaryUtils::checkNotNull(this->version);
 
 	int total = sizeof(uint16_t); // zone
 	total += this->nodeId->binarySize();
@@ -81,6 +92,8 @@ int NodeNetworkInfo::binarySize() const {
 	total += BinaryUtils::stringSize(this->host);
 	total += sizeof(uint32_t); // port
 
+	total += this->version->binarySize();
+
 	return total;
 }
 
@@ -88,6 +101,7 @@ void NodeNetworkInfo::toBinary(ByteBuffer *buff) const {
 	BinaryUtils::checkNotNull(this->nodeId);
 	BinaryUtils::checkNotNull(this->timestamp);
 	BinaryUtils::checkNotNull(this->host);
+	BinaryUtils::checkNotNull(this->version);
 
 	buff->putShort(this->zone);
 	this->nodeId->toBinary(buff);
@@ -103,6 +117,8 @@ void NodeNetworkInfo::toBinary(ByteBuffer *buff) const {
 	buff->putShort(this->protocol);
 	BinaryUtils::putString(buff, this->host);
 	buff->putInt(this->port);
+
+	this->version->binarySize();
 }
 
 NodeNetworkInfo* NodeNetworkInfo::fromBinary(ByteBuffer *buff) {
@@ -122,7 +138,11 @@ NodeNetworkInfo* NodeNetworkInfo::fromBinary(ByteBuffer *buff) {
 	UnicodeString* host = BinaryUtils::getString(buff); __STP(host);
 	uint32_t port = buff->getInt();
 
-	NodeNetworkInfo* inst = new NodeNetworkInfo(zone, nodeId, timestamp, protocol, host, port);
+	SoftwareVersion* sversion = BlockchainSoftwareVersion::createFromBinary(buff); __STP(sversion);
+	BlockchainSoftwareVersion* version = dynamic_cast<BlockchainSoftwareVersion*>(version);
+	BinaryUtils::checkNotNull(version);
+
+	NodeNetworkInfo* inst = new NodeNetworkInfo(zone, nodeId, timestamp, protocol, host, port, version);
 	inst->setTimestamp(timestamp);
 	inst->setCanonicalName(canonicalName);
 
@@ -153,7 +173,7 @@ IClientSocket* NodeNetworkInfo::getConnection() {
 }
 
 P2pNodeRecord* NodeNetworkInfo::toP2pNodeRecord() const noexcept {
-	P2pNodeRecord* record = P2pNodeRecord::createIpV6Record(this->zone, this->nodeId, this->canonicalName, this->host, this->port); __STP(record);
+	P2pNodeRecord* record = P2pNodeRecord::createIpV6Record(this->zone, this->nodeId, this->canonicalName, this->host, this->port, this->version); __STP(record);
 
 	return __STP_MV(record);
 }

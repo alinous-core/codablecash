@@ -61,6 +61,7 @@
 
 #include "bc_p2p_cmd_network/NodeShutdownCommand.h"
 #include "bc_p2p_cmd_network/NodeNetworkInfo.h"
+#include "bc_p2p_cmd_network/NodeNotifyActiveSyncCommand.h"
 
 #include "base_timestamp/SystemTimestamp.h"
 #include "bc_p2p_info/P2pNodeDnsManager.h"
@@ -389,7 +390,9 @@ void CodablecashNodeInstance::loginNode(uint16_t zone, P2pHandshake *handshake, 
 		const UnicodeString* host = this->p2pManager->getHost();
 		uint32_t port = this->p2pManager->getPort();
 
-		NodeNetworkInfo info(zoneSelf, &nodeId, &tm, protocol, host, port);
+		const BlockchainSoftwareVersion* ver = this->blockchain->getVersion();
+
+		NodeNetworkInfo info(zoneSelf, &nodeId, &tm, protocol, host, port, ver);
 		info.setCanonicalName(this->nodeName);
 
 		cmd.setNodeNetworkInfo(&info);
@@ -511,12 +514,45 @@ void CodablecashNodeInstance::broadCastShutdownCommand(const NodeIdentifierSourc
 	this->p2pManager->broadCastAllZones(nullptr, &command, this->p2pRequestProcessor);
 }
 
+void CodablecashNodeInstance::brodacastActiveNodeSycnCommands(const NodeIdentifierSource *source) {
+	P2pNodeDnsManager* dnsManager = this->p2pRequestProcessor->getP2pDnsManager();
+
+	NodeNotifyActiveSyncCommand command;
+	{
+		uint16_t zoneSelf = this->statusCache->getZoneSelf();
+
+		NodeIdentifier nodeId = source->toNodeIdentifier();
+		SystemTimestamp tm;
+
+		int protocol = this->p2pManager->getProtocol();
+		const UnicodeString* host = this->p2pManager->getHost();
+		uint32_t port = this->p2pManager->getPort();
+
+		const BlockchainSoftwareVersion* ver = this->blockchain->getVersion();
+
+		NodeNetworkInfo info(zoneSelf, &nodeId, &tm, protocol, host, port, ver);
+		info.setCanonicalName(this->nodeName);
+
+		command.setNodeNetInfo(&info);
+	}
+
+	command.sign(source);
+
+
+	// TODO:
+
+}
+
 int CodablecashNodeInstance::getListningPort() const noexcept {
 	return this->p2pServer->getListningPort();
 }
 
 void CodablecashNodeInstance::setShardExtendValidator(const AbstractShardExtentionValidator *validator) {
 	this->statusCache->setShardExtentionValidator(validator);
+}
+
+const BlockchainSoftwareVersion* CodablecashNodeInstance::getVersion() const noexcept {
+	return this->blockchain->getVersion();
 }
 
 } /* namespace codablecash */

@@ -132,7 +132,7 @@ TEST(TestFirstNetGroup, case01){
 			//UnicodeString idstr = nodeId.getPublicKey()->toString(16);
 
 			const UnicodeString* cname = config01->getCanonicalName();
-			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, cname, host, port); __STP(rec);
+			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, cname, host, port, node01.getVersion()); __STP(rec);
 			seeder.addRecord(rec);
 		}
 	}
@@ -189,7 +189,7 @@ TEST(TestFirstNetGroup, case01){
 			int port = config02->getPort();
 
 			const UnicodeString* cname = config02->getCanonicalName();
-			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, cname, host, port); __STP(rec);
+			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, cname, host, port, node02.getVersion()); __STP(rec);
 			seeder.addRecord(rec);
 		}
 	}

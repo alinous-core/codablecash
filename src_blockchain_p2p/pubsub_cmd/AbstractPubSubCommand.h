@@ -44,6 +44,7 @@ public:
 
 	// DNS Commands
 	static const constexpr uint32_t TYPE_NETWORK_NODE_SHUTDOWN{100};
+	static const constexpr uint32_t TYPE_NODE_NOTIFY_ACTIVE_SYNC_COMMAND{101};
 
 	// Inter Nodes Commands
 	static const constexpr uint32_t TYPE_NODE_NOP{300};

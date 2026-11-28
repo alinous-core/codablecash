@@ -66,7 +66,7 @@ void P2pNodeDnsManager::importSeeds(int numZone, const P2pNodeRecord *nodeRecord
 		}
 
 		// add seed
-		this->database->importUnconnectedNode(nodeRecord);
+		this->database->importNode(nodeRecord);
 	}
 	catch(Exception* e){
 		__STP(e);
@@ -94,7 +94,7 @@ void P2pNodeDnsManager::doImportSeeds(uint16_t zone, const UnicodeString *host, 
 		for(int i = 0; i != maxLoop; ++i){
 			P2pNodeRecord* rec = list->get(i);
 
-			this->database->importUnconnectedNode(rec);
+			this->database->importNode(rec);
 		}
 	}
 }

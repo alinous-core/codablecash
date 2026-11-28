@@ -10,9 +10,9 @@
 #include "base_io/ByteBuffer.h"
 
 namespace codablecash {
-/*
+
 BlockchainSoftwareVersion::BlockchainSoftwareVersion(const BlockchainSoftwareVersion &inst) : SoftwareVersion(inst) {
-}*/
+}
 
 BlockchainSoftwareVersion::BlockchainSoftwareVersion(int major, int minor, int patch) : SoftwareVersion(major, minor, patch) {
 

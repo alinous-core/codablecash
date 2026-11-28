@@ -28,6 +28,7 @@ class P2pNodeRecord;
 class NodeIdentifierSource;
 class BlockchainNodeHandshake;
 class NodeIdentifier;
+class BlockchainSoftwareVersion;
 
 class CodablecashNetworkNode {
 public:
@@ -54,6 +55,7 @@ public:
 	CodablecashNodeInstance* getInstance() const noexcept {
 		return this->inst;
 	}
+	const BlockchainSoftwareVersion* getVersion() const noexcept;
 
 	void setNodeName(const wchar_t* name) noexcept;
 
@@ -63,11 +65,12 @@ public:
 
 	void broadCastShutdownCommand();
 
-
+	void syncActibeNodeInfo();
+	void maintainNetwork();
 
 private:
 	void initDatabase(ArrayList<P2pNodeRecord>* seedList);
-	void maintainNetwork();
+
 
 private:
 	File* baseDir;

@@ -41,6 +41,8 @@
 #include "pow_pool_client_cmd/PoWPoolStatusCommandResponse.h"
 #include "pow_pool_client_cmd/PoWPoolCheckDataCommandResponse.h"
 
+#include "bc_p2p_cmd_network/NodeNotifyActiveSyncCommandResponse.h"
+
 namespace codablecash {
 
 AbstractCommandResponse::AbstractCommandResponse(uint32_t type) {
@@ -73,6 +75,9 @@ AbstractCommandResponse* AbstractCommandResponse::createFromBinary(ByteBuffer *b
 		break;
 	case TYPE_RES_LOGIN_ERROR:
 		ret = new LoginErrorResponse();
+		break;
+	case TYPE_RES_NODE_NOTIFY_ACTIVE_SYNC:
+		ret = new NodeNotifyActiveSyncCommandResponse();
 		break;
 	case TYPE_RES_PING:
 		ret = new PingNodeCommandResponse();

@@ -45,6 +45,7 @@
 #include "bc_p2p_cmd_node_consensus/SendVoteTransactionNodeCommand.h"
 
 #include "bc_p2p_cmd_network/NodeShutdownCommand.h"
+#include "bc_p2p_cmd_network/NodeNotifyActiveSyncCommand.h"
 
 #include "bc_p2p_cmd_client/ClientFetchHeaderTransactionsCommand.h"
 #include "pow_pool_client_cmd/PoWPoolCheckDataCommand.h"
@@ -55,6 +56,7 @@
 #include "pow_pool_cmd/PoWPoolNotifyDataChangedCommand.h"
 
 #include "bc_status_cache_extend_shard/SendNotifyZoneExtendRequestedNodeCommand.h"
+
 
 namespace codablecash {
 
@@ -112,6 +114,9 @@ AbstractPubSubCommand* AbstractPubSubCommand::createFromBinary(ByteBuffer *buff)
 		break;
 	case AbstractPubSubCommand::TYPE_NETWORK_NODE_SHUTDOWN:
 		ret = new NodeShutdownCommand();
+		break;
+	case AbstractPubSubCommand::TYPE_NODE_NOTIFY_ACTIVE_SYNC_COMMAND:
+		ret = new NodeNotifyActiveSyncCommand();
 		break;
 	case TYPE_NODE_NOP:
 		ret = new NopNodeCommand();

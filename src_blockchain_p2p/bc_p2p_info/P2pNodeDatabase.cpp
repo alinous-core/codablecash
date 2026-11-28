@@ -155,58 +155,8 @@ bool P2pNodeDatabase::removeRecord(const NodeIdentifier *nodeId) {
 		}
 	}
 
-	// removeCounterPartConnections(nodeId);
-
 	NodeIdentifierKey key(nodeId);
 	return this->nodesStore->remove(&key);
-}
-
-/*
-void P2pNodeDatabase::removeCounterPartConnections(const NodeIdentifier *nodeId) {
-	P2pNodeRecord* rec = findRecord(nodeId); __STP(rec);
-
-	if(rec != nullptr){
-		uint16_t zone = rec->getZone();
-		ArrayList<P2PZoneConnectionInfo>* zoneList = rec->getConnectionZoneList();
-
-		int maxLoop = zoneList->size();
-		for(int i = 0; i != maxLoop; ++i){
-			P2PZoneConnectionInfo* zoneInfo = zoneList->get(i);
-
-			removeCounterPartZoneConnections(zone, nodeId, zoneInfo);
-		}
-	}
-}
-*/
-
-/*
-void P2pNodeDatabase::removeCounterPartZoneConnections(uint16_t zone, const NodeIdentifier *nodeId, P2PZoneConnectionInfo *zoneInfo) {
-	ArrayList<P2pNodeRecordReference>* list = zoneInfo->getReferenceList();
-
-	int maxLoop = list->size();
-	for(int i = 0; i != maxLoop; ++i){
-		P2pNodeRecordReference* ref = list->get(i);
-
-		P2pNodeRecord* record = findRecord(ref->getNodeIdentifier()); __STP(record);
-		if(record != nullptr){
-			record->removeConnectedNode(zone, nodeId);
-
-			addRecord(record); // update
-		}
-	}
-}*/
-
-void P2pNodeDatabase::connect(const NodeIdentifier *nodeId, const NodeIdentifier *nodeId2) {
-	P2pNodeRecord* record = findRecord(nodeId); __STP(record);
-	P2pNodeRecord* record2 = findRecord(nodeId2); __STP(record2);
-
-	if(record != nullptr && record2 != nullptr){
-		//record->addConnectedNode(record2->getZone(), nodeId2);
-		//record2->addConnectedNode(record->getZone(), nodeId);
-
-		addRecord(record);
-		addRecord(record2);
-	}
 }
 
 void P2pNodeDatabase::addZoneIndex(const P2pNodeRecord *record) {
@@ -219,13 +169,12 @@ void P2pNodeDatabase::addZoneIndex(const P2pNodeRecord *record) {
 	this->zoneIndex->putData(&key, nodeId);
 }
 
-void P2pNodeDatabase::importUnconnectedNode(const P2pNodeRecord *nodeRecord) {
+void P2pNodeDatabase::importNode(const P2pNodeRecord *nodeRecord) {
 	const NodeIdentifier* nodeId = nodeRecord->getNodeIdentifier();
 	P2pNodeRecord* record = findRecord(nodeId); __STP(record);
 
 	if(record == nullptr){
 		P2pNodeRecord* newRecord = dynamic_cast<P2pNodeRecord*>(nodeRecord->copyData()); __STP(newRecord);
-		//newRecord->stripConnections();
 
 		addRecord(newRecord);
 	}
@@ -298,12 +247,18 @@ void P2pNodeDatabase::updateP2pRecord(const P2pNodeRecord *nodeRecord) {
 	const NodeIdentifier* nodeId = nodeRecord->getNodeIdentifier();
 	NodeIdentifierKey key(nodeId);
 
+	// update create time as last one
 	{
 		IBlockObject* obj = this->nodesStore->findByKey(&key); __STP(obj);
 		P2pNodeRecord* recBase = dynamic_cast<P2pNodeRecord*>(obj);
-		if(obj != nullptr){
+		if(recBase != nullptr){
 			uint64_t createdTime = recBase->getCreatedTime();
 			rec->setCreatedTime(createdTime);
+
+			// zone
+			if(recBase->getZone() != nodeRecord->getZone()){
+				removeRecord(nodeId);
+			}
 		}
 	}
 

@@ -40,7 +40,7 @@ class P2pHandshake;
 class P2pNodeRecord;
 class NodeIdentifier;
 class AbstractShardExtentionValidator;
-
+class BlockchainSoftwareVersion;
 
 class CodablecashNodeInstance : public IPubsubCommandExecutor {
 public:
@@ -73,6 +73,8 @@ public:
 
 	void shutdownNetwork();
 	void shutdown();
+
+	const BlockchainSoftwareVersion* getVersion() const noexcept;
 
 	void connectIpV6Node(uint16_t zone, const UnicodeString* host, int port, const NodeIdentifier* nodeId, const UnicodeString* canonicalName);
 	void connectIpV4Node(uint16_t zone, const UnicodeString* host, int port, const NodeIdentifier* nodeId, const UnicodeString* canonicalName);
@@ -128,6 +130,7 @@ public:
 	void validateZone(uint16_t zone) const;
 
 	void broadCastShutdownCommand(const NodeIdentifierSource *source);
+	void brodacastActiveNodeSycnCommands(const NodeIdentifierSource *source);
 
 	int getListningPort() const noexcept;
 	BlockGenerator* getBlockGenerator() const noexcept {

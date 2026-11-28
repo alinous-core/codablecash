@@ -14,7 +14,7 @@ namespace codablecash {
 
 class BlockchainSoftwareVersion : public SoftwareVersion {
 public:
-	//BlockchainSoftwareVersion(const BlockchainSoftwareVersion& inst);
+	BlockchainSoftwareVersion(const BlockchainSoftwareVersion& inst);
 	BlockchainSoftwareVersion(int major, int minor, int patch);
 	virtual ~BlockchainSoftwareVersion();
 

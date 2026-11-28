@@ -10,8 +10,11 @@
 #include "bc_p2p_info/P2pNodeRecord.h"
 
 #include "bc_network/NodeIdentifierSource.h"
-
 #include "bc_network/NodeIdentifier.h"
+
+#include "bc/BlockchainSoftwareVersion.h"
+
+
 using namespace codablecash;
 
 
@@ -38,7 +41,8 @@ TEST(TestNetworkInfodbGroup, case01){
 		NodeIdentifier nodeId = source->toNodeIdentifier();
 
 		{
-			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000); __STP(rec);
+			BlockchainSoftwareVersion ver(1, 0 ,0);
+			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 			info.addRecord(rec);
 		}
 
@@ -71,19 +75,14 @@ TEST(TestNetworkInfodbGroup, case02){
 	NodeIdentifier nodeId2 = source2->toNodeIdentifier();
 
 	{
-		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000); __STP(rec);
+		BlockchainSoftwareVersion ver(1, 0 ,0);
+		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 		info.addRecord(rec);
 	}
 	{
-		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId2, nullptr, L"myhost", 10000); __STP(rec);
+		BlockchainSoftwareVersion ver(1, 0 ,0);
+		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId2, nullptr, L"myhost", 10000, &ver); __STP(rec);
 		info.addRecord(rec);
-	}
-
-	{
-		info.connect(&nodeId, &nodeId2);
-	}
-	{
-		info.connect(&nodeId, &nodeId2);
 	}
 
 	{
@@ -119,7 +118,8 @@ TEST(TestNetworkInfodbGroup, update01){
 
 	uint64_t first, last;
 	{
-		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000); __STP(rec);
+		BlockchainSoftwareVersion ver(1, 0 ,0);
+		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 		info.updateP2pRecord(rec);
 
 		first = rec->getLastUpdatedTime();
@@ -128,7 +128,8 @@ TEST(TestNetworkInfodbGroup, update01){
 	Os::usleep(1000*1000);
 
 	{
-		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000); __STP(rec);
+		BlockchainSoftwareVersion ver(1, 0 ,0);
+		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 		info.updateP2pRecord(rec);
 
 		last = rec->getLastUpdatedTime();

@@ -21,6 +21,7 @@
 
 #include "numeric/BigInteger.h"
 
+#include "bc/BlockchainSoftwareVersion.h"
 
 namespace codablecash {
 
@@ -35,15 +36,7 @@ P2pNodeRecord::P2pNodeRecord(const P2pNodeRecord &inst) {
 	this->lastUpdatedTime = inst.lastUpdatedTime;
 	this->createdTime = inst.createdTime;
 
-	/*
-	this->list = new ArrayList<P2PZoneConnectionInfo>();
-
-	int maxLoop = inst.list->size();
-	for(int i = 0; i != maxLoop; ++i){
-		P2PZoneConnectionInfo* ref = inst.list->get(i);
-
-		this->list->addElement(new P2PZoneConnectionInfo(*ref));
-	}*/
+	this->version = inst.version != nullptr ? new BlockchainSoftwareVersion(*inst.version) : nullptr;
 }
 
 P2pNodeRecord::P2pNodeRecord() {
@@ -57,16 +50,16 @@ P2pNodeRecord::P2pNodeRecord() {
 	this->lastUpdatedTime = Os::getTimestampLong();
 	this->createdTime = this->lastUpdatedTime;
 
-	// this->list = new ArrayList<P2PZoneConnectionInfo>();
+	this->version = nullptr;
 }
 
-P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifier *nodeId, const UnicodeString* canonicalName, const wchar_t* host, int port) {
+P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifier *nodeId, const UnicodeString* canonicalName, const wchar_t* host, int port, const BlockchainSoftwareVersion* version) {
 	UnicodeString hostStr(host);
 
-	return createIpV6Record(zone, nodeId, canonicalName, &hostStr, port);
+	return createIpV6Record(zone, nodeId, canonicalName, &hostStr, port, version);
 }
 
-P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifier *nodeId, const UnicodeString *canonicalName, const UnicodeString *host, int port) {
+P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifier *nodeId, const UnicodeString *canonicalName, const UnicodeString *host, int port, const BlockchainSoftwareVersion* version) {
 	P2pNodeRecord* inst = new P2pNodeRecord();
 
 	inst->setNodeId(nodeId);
@@ -74,6 +67,7 @@ P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifi
 	inst->setZone(zone);
 
 	inst->setAddress(host, port);
+	inst->setVersion(version);
 
 	return inst;
 }
@@ -85,6 +79,7 @@ P2pNodeRecord::~P2pNodeRecord() {
 	delete this->nodeId;
 	delete this->canonicalName;
 	delete this->host;
+	delete this->version;
 }
 
 int P2pNodeRecord::binarySize() const {
@@ -106,16 +101,6 @@ int P2pNodeRecord::binarySize() const {
 
 	total += sizeof(this->lastUpdatedTime);
 	total += sizeof(this->createdTime);
-
-	/*
-	int maxLoop = this->list->size();
-	total += sizeof(uint16_t);
-
-	for(int i = 0; i != maxLoop; ++i){
-		P2PZoneConnectionInfo* ref = this->list->get(i);
-
-		total += ref->binarySize();
-	}*/
 
 	return total;
 }
@@ -139,16 +124,6 @@ void P2pNodeRecord::toBinary(ByteBuffer *out) const {
 
 	out->putLong(this->lastUpdatedTime);
 	out->putLong(this->createdTime);
-
-	/*
-	int maxLoop = this->list->size();
-	out->putShort(maxLoop);
-
-	for(int i = 0; i != maxLoop; ++i){
-		P2PZoneConnectionInfo* ref = this->list->get(i);
-
-		ref->toBinary(out);
-	}*/
 }
 
 P2pNodeRecord* P2pNodeRecord::fromBinary(ByteBuffer *in) {
@@ -170,16 +145,6 @@ P2pNodeRecord* P2pNodeRecord::fromBinary(ByteBuffer *in) {
 
 	inst->lastUpdatedTime = in->getLong();
 	inst->createdTime = in->getLong();
-
-	/*
-	int maxLoop = in->getShort();
-	for(int i = 0; i != maxLoop; ++i){
-		P2PZoneConnectionInfo* ref = P2PZoneConnectionInfo::fromBinary(in); __STP(ref);
-		BinaryUtils::checkNotNull(ref);
-
-		inst->list->addElement(__STP_MV(ref));
-	}
-	*/
 
 	return __STP_MV(inst);
 }
@@ -205,37 +170,14 @@ void P2pNodeRecord::setAddress(const UnicodeString *host, int port) {
 	this->port = port;
 }
 
-/*
-void P2pNodeRecord::addConnectedNode(uint16_t zone, const NodeIdentifier *nodeId) {
-	P2PZoneConnectionInfo* zoneInfo = getZoneInfo(zone);
-	zoneInfo->addConnectedNode(nodeId);
-
-	updateLastupdatedTime();
+void P2pNodeRecord::setVersion(const BlockchainSoftwareVersion *version) {
+	delete this->version, this->version = nullptr;
+	this->version = version != nullptr ? new BlockchainSoftwareVersion(*version) : nullptr;
 }
-
-void P2pNodeRecord::removeConnectedNode(uint16_t zone, const NodeIdentifier *nodeId) {
-	P2PZoneConnectionInfo* zoneInfo = getZoneInfo(zone);
-	zoneInfo->removeConnectedNode(nodeId);
-
-	updateLastupdatedTime();
-}
-*/
 
 void P2pNodeRecord::updateLastupdatedTime() noexcept {
 	this->lastUpdatedTime = Os::getTimestampLong();
 }
-
-/*
-P2PZoneConnectionInfo* P2pNodeRecord::getZoneInfo(uint16_t zone) noexcept {
-	if(this->list->size() <= zone){
-		int maxLoop = zone + 1;
-		for(int i = this->list->size(); i != maxLoop; ++i){
-			this->list->addElement(new P2PZoneConnectionInfo());
-		}
-	}
-
-	return this->list->get(zone);
-}*/
 
 UnicodeString* P2pNodeRecord::toString() const noexcept {
 	UnicodeString* str = new UnicodeString(L""); __STP(str);
@@ -267,12 +209,6 @@ UnicodeString* P2pNodeRecord::toString() const noexcept {
 
 	return __STP_MV(str);
 }
-
-/*
-void P2pNodeRecord::stripConnections() noexcept {
-	this->list->deleteElements();
-	this->list->reset();
-}*/
 
 bool P2pNodeRecord::nodeIdEquals(const P2pNodeRecord *rec) const noexcept {
 	return this->nodeId->equals(rec->nodeId);

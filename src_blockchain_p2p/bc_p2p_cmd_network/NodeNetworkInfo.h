@@ -22,11 +22,12 @@ namespace codablecash {
 class NodeIdentifier;
 class IClientSocket;
 class P2pNodeRecord;
+class BlockchainSoftwareVersion;
 
 class NodeNetworkInfo {
 public:
 	NodeNetworkInfo(const NodeNetworkInfo& inst);
-	NodeNetworkInfo(uint16_t zone, const NodeIdentifier* nodeId, const SystemTimestamp *timestamp, int protocol, const UnicodeString* host, uint32_t port);
+	NodeNetworkInfo(uint16_t zone, const NodeIdentifier* nodeId, const SystemTimestamp *timestamp, int protocol, const UnicodeString* host, uint32_t port, const BlockchainSoftwareVersion* version);
 	virtual ~NodeNetworkInfo();
 
 	int binarySize() const;
@@ -70,6 +71,9 @@ private:
 	int protocol;
 	UnicodeString* host;
 	uint32_t port;
+
+	// version
+	BlockchainSoftwareVersion* version;
 
 };
 

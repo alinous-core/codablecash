@@ -117,7 +117,7 @@ void TestnetInstanceWrapper::start(IDebugSeeder* seeder, bool pending) {
 
 		const UnicodeString* cname = this->nwconfig->getCanonicalName();
 
-		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, cname, host, port); __STP(rec);
+		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, cname, host, port, this->node->getVersion()); __STP(rec);
 		seeder->addRecord(rec);
 	}
 }

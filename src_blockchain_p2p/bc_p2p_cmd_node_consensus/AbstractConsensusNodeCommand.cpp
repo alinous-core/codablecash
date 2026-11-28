@@ -114,7 +114,7 @@ void AbstractConsensusNodeCommand::addHistory(uint16_t zone, const NodeIdentifie
 
 void AbstractConsensusNodeCommand::addHistory(uint16_t zone, const NodeIdentifier *nodeId, const SystemTimestamp *timestamp,
 		int protocol, const UnicodeString *host, uint32_t port) {
-	NodeNetworkInfo* his = new NodeNetworkInfo(zone, nodeId, timestamp, protocol, host, port);
+	NodeNetworkInfo* his = new NodeNetworkInfo(zone, nodeId, timestamp, protocol, host, port, nullptr);
 	this->history->addElement(his);
 }
 

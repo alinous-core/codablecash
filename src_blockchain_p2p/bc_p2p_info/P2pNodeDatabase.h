@@ -41,20 +41,15 @@ public:
 	P2pNodeRecord* findRecord(const NodeIdentifier* nodeId);
 	bool removeRecord(const NodeIdentifier* nodeId);
 
-	void connect(const NodeIdentifier* nodeId, const NodeIdentifier* nodeId2);
-
 	ArrayList<NodeIdentifier>* listNodesInZone(uint16_t zone) const;
 
 	ArrayList<P2pNodeRecord>* getZoneRecords(uint16_t zone, int maxNum);
 
-	void importUnconnectedNode(const P2pNodeRecord *nodeRecord);
+	void importNode(const P2pNodeRecord *nodeRecord);
 
 	void updateP2pRecord(const P2pNodeRecord *nodeRecord);
 
 private:
-	//void removeCounterPartConnections(const NodeIdentifier* nodeId);
-	//void removeCounterPartZoneConnections(uint16_t zone, const NodeIdentifier* nodeId, P2PZoneConnectionInfo* zoneInfo);
-
 	void addZoneIndex(const P2pNodeRecord *record);
 	void removeZoneIndex(const P2pNodeRecord *record);
 

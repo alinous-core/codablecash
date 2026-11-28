@@ -13,6 +13,9 @@
 
 #include "bc_p2p_info/P2pNodeRecord.h"
 
+#include "bc/BlockchainSoftwareVersion.h"
+
+
 using namespace codablecash;
 
 TEST_GROUP(TestArrayNetworkSeederGroup) {
@@ -32,8 +35,10 @@ TEST(TestArrayNetworkSeederGroup, case01) {
 	UnicodeString can01(L"node01");
 	UnicodeString can02(L"node02");
 
-	P2pNodeRecord* rec01 = P2pNodeRecord::createIpV6Record(0, &nodeId01, &can01, L"localhost", 1000); __STP(rec01);
-	P2pNodeRecord* rec02 = P2pNodeRecord::createIpV6Record(0, &nodeId02, &can02, L"localhost2", 1000); __STP(rec02);
+	BlockchainSoftwareVersion ver(1, 0 ,0);
+
+	P2pNodeRecord* rec01 = P2pNodeRecord::createIpV6Record(0, &nodeId01, &can01, L"localhost", 1000, &ver); __STP(rec01);
+	P2pNodeRecord* rec02 = P2pNodeRecord::createIpV6Record(0, &nodeId02, &can02, L"localhost2", 1000, &ver); __STP(rec02);
 
 	seeder.addRecord(rec01);
 	seeder.addRecord(rec01);

@@ -15,6 +15,9 @@
 
 #include "btreekey/NullKey.h"
 
+#include "bc/BlockchainSoftwareVersion.h"
+
+
 using namespace codablecash;
 
 
@@ -38,8 +41,8 @@ static void createZone(uint16_t zone, int maxLoop, P2pNodeDatabase& info){
 			assert(rec == nullptr);
 		}
 
-
-		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, nullptr, L"testhost", 10000); __STP(rec);
+		BlockchainSoftwareVersion ver(1, 0 ,0);
+		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 		info.addRecord(rec);
 	}
 }
@@ -91,7 +94,8 @@ TEST(TestNetworkInfodbZoneGroup, case02){
 		NodeIdentifierSource* source = NodeIdentifierSource::create(); __STP(source);
 		NodeIdentifier nodeId = source->toNodeIdentifier();
 
-		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000); __STP(rec);
+		BlockchainSoftwareVersion ver(1, 0 ,0);
+		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 		info.addRecord(rec);
 
 		rec->setZone(1);

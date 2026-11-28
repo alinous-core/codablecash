@@ -121,7 +121,7 @@ TEST(TestSyncMempoolGroup, case01) {
 			const wchar_t* host = L"::1";
 			int port = config01->getPort();
 
-			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, nullptr, host, port); __STP(rec);
+			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(zone, &nodeId, nullptr, host, port, node01.getVersion()); __STP(rec);
 			seeder.addRecord(rec);
 		}
 	}

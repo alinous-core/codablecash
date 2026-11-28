@@ -158,6 +158,9 @@ void CodablecashNetworkNode::startNetwork(INetworkSeeder* seeder, bool pending) 
 
 	// init connections
 	maintainNetwork();
+
+	// first active node sync
+	syncActibeNodeInfo();
 }
 
 void CodablecashNetworkNode::maintainNetwork() {
@@ -254,6 +257,16 @@ void CodablecashNetworkNode::broadCastShutdownCommand() {
 	const NodeIdentifierSource* source = this->nwconfig->getNetworkKey();
 
 	this->inst->broadCastShutdownCommand(source);
+}
+
+void CodablecashNetworkNode::syncActibeNodeInfo() {
+	const NodeIdentifierSource* source = this->nwconfig->getNetworkKey();
+
+	this->inst->brodacastActiveNodeSycnCommands(source);
+}
+
+const BlockchainSoftwareVersion* CodablecashNetworkNode::getVersion() const noexcept {
+	return this->inst->getVersion();
 }
 
 } /* namespace codablecash */

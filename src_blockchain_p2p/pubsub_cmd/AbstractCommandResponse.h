@@ -29,6 +29,8 @@ public:
 	static const constexpr uint32_t TYPE_RES_SIGNATURE_ERROR{5};
 	static const constexpr uint32_t TYPE_RES_LOGIN_ERROR{6};
 
+	static const constexpr uint32_t TYPE_RES_NODE_NOTIFY_ACTIVE_SYNC{7};
+
 	static const constexpr uint32_t TYPE_RES_PING{10};
 	static const constexpr uint32_t TYPE_RES_DOWNLOAD_DNS_INFO{11};
 	static const constexpr uint32_t TYPE_RES_CLIENT_LIST_STAKING_IDS{12};
@@ -43,7 +45,6 @@ public:
 	static const constexpr uint32_t TYPE_RES_DOWNLOAD_TRANSACTIONS{104};
 
 	static const constexpr uint32_t TYPE_RES_CLIENT_SYNC_HEADER{110};
-
 
 	static const constexpr uint32_t TYPE_RES_POW_POOL_CLIENT_STATUS{201};
 	static const constexpr uint32_t TYPE_RES_POW_POOL_CLIENT_CHECK_DATA{202};

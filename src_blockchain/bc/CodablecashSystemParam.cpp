@@ -181,30 +181,22 @@ void CodablecashSystemParam::setTicketIdealNumber(	uint64_t ticketIdealNumber) n
 	this->ticketIdealNumber = ticketIdealNumber;
 }
 
-uint16_t CodablecashSystemParam::getVoteBeforeNBlocks(uint64_t height) const noexcept {
-	return this->voteBeforeNBlocks;
-}
-
 uint64_t CodablecashSystemParam::getTicketVoterFeeBasisPoint(uint64_t height) const noexcept {
 	return this->ticketVoterFeeBasisPoint;
 }
 
-void CodablecashSystemParam::setTicketVoterFeeBasisPoint(	uint64_t ticketVoterFeeBasisPoint) noexcept {
+void CodablecashSystemParam::setTicketVoterFeeBasisPoint(uint64_t ticketVoterFeeBasisPoint) noexcept {
 	this->ticketVoterFeeBasisPoint = ticketVoterFeeBasisPoint;
 }
 
-
-void CodablecashSystemParam::setVoteBeforeNBlocks(uint16_t voteBeforeNBlocks) noexcept {
-	this->voteBeforeNBlocks = voteBeforeNBlocks;
+uint16_t CodablecashSystemParam::getVoteBeforeNBlocks(uint64_t height) const noexcept {
+	return this->voteBeforeNBlocks;
 }
 
 uint16_t CodablecashSystemParam::getVoteBlockIncludeAfterNBlocks(uint64_t height) const noexcept {
 	return this->voteBlockIncludeAfterNBlocks;
 }
 
-void CodablecashSystemParam::setVoteBlockIncludeAfterNBlocks(uint16_t voteBlockIncludeAfterNBlocks) noexcept {
-	this->voteBlockIncludeAfterNBlocks = voteBlockIncludeAfterNBlocks;
-}
 
 void CodablecashSystemParam::setThreadsNodeTransferProcessor(uint8_t threadsNodeTransferProcessor) noexcept {
 	this->threadsNodeTransferProcessor = threadsNodeTransferProcessor;

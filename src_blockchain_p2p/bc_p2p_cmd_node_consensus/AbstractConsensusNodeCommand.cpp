@@ -107,14 +107,15 @@ void AbstractConsensusNodeCommand::fromBinary(ByteBuffer *buff) {
 
 }
 
-void AbstractConsensusNodeCommand::addHistory(uint16_t zone, const NodeIdentifier *nodeId, int protocol, const UnicodeString *host, uint32_t port) {
+void AbstractConsensusNodeCommand::addHistory(uint16_t zone, const NodeIdentifier *nodeId, int protocol, const UnicodeString *host, uint32_t port
+		, const BlockchainSoftwareVersion* version) {
 	SystemTimestamp tm;
-	addHistory(zone, nodeId, &tm, protocol, host, port);
+	addHistory(zone, nodeId, &tm, protocol, host, port, version);
 }
 
 void AbstractConsensusNodeCommand::addHistory(uint16_t zone, const NodeIdentifier *nodeId, const SystemTimestamp *timestamp,
-		int protocol, const UnicodeString *host, uint32_t port) {
-	NodeNetworkInfo* his = new NodeNetworkInfo(zone, nodeId, timestamp, protocol, host, port, nullptr);
+		int protocol, const UnicodeString *host, uint32_t port, const BlockchainSoftwareVersion* version) {
+	NodeNetworkInfo* his = new NodeNetworkInfo(zone, nodeId, timestamp, protocol, host, port, version);
 	this->history->addElement(his);
 }
 

@@ -11,11 +11,13 @@
 
 #include "bc_p2p_processor/P2pRequestProcessor.h"
 #include "bc_p2p_processor/NetworkTransferNodeCommand.h"
-#include "bc_p2p_processor/NetworkTransferClientNotifyCommand.h"
+#include "bc_p2p_processor/NetworkTransferClientNotifyCommandMessage.h"
+#include "bc_p2p_processor/NodeNotifyActiveSyncCommandMessage.h"
 
 #include "bc/ISystemLogger.h"
 
 #include "base/UnicodeString.h"
+
 
 namespace codablecash {
 
@@ -76,7 +78,16 @@ void NetworkTransferProcessor::reserveTransferHighPriority(const NodeIdentifier 
 }
 
 void NetworkTransferProcessor::reserveClientNotifyTransfer(const NodeIdentifier *nodeId, const AbstractClientNotifyCommand *command) {
-	NetworkTransferClientNotifyCommand* messageCommnad = new NetworkTransferClientNotifyCommand(nodeId, command);
+	NetworkTransferClientNotifyCommandMessage* messageCommnad = new NetworkTransferClientNotifyCommandMessage(nodeId, command);
+
+	int num = this->serial % this->executor->size();
+	this->serial++;
+
+	this->executor->addCommandMessage(messageCommnad, num);
+}
+
+void NetworkTransferProcessor::reserveNodeSyncCommandTransfer(const NodeIdentifier *nodeId, const NodeNotifyActiveSyncCommand *command) {
+	NodeNotifyActiveSyncCommandMessage* messageCommnad = new NodeNotifyActiveSyncCommandMessage(nodeId, command);
 
 	int num = this->serial % this->executor->size();
 	this->serial++;

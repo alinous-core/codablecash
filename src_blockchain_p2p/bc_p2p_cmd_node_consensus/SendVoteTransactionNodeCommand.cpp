@@ -133,6 +133,7 @@ AbstractCommandResponse* SendVoteTransactionNodeCommand::executeAsNode(Blockchai
 			// bload cast
 			BlochchainP2pManager* manager = inst->getBlochchainP2pManager();
 			{
+				const BlockchainSoftwareVersion* version = inst->getVersion();
 				SendVoteTransactionNodeCommand command(*this);
 				command.setTransactionTransferData(this->data);
 
@@ -145,7 +146,7 @@ AbstractCommandResponse* SendVoteTransactionNodeCommand::executeAsNode(Blockchai
 					const UnicodeString* host = manager->getHost();
 					uint32_t port = manager->getPort();
 
-					command.addHistory(zone, &nodeId, protocol, host, port);
+					command.addHistory(zone, &nodeId, protocol, host, port, version);
 				}
 
 				command.sign(nwkey);

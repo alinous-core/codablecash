@@ -9,7 +9,6 @@
 #include "bc_p2p_info/P2pNodeRecordDataFactory.h"
 #include "bc_p2p_info/P2pNodeRecord.h"
 #include "bc_p2p_info/P2pNodeRecordReference.h"
-#include "bc_p2p_info/P2PZoneConnectionInfo.h"
 
 #include "base_io/File.h"
 
@@ -244,7 +243,7 @@ ArrayList<P2pNodeRecord>* P2pNodeDatabase::getZoneRecords(uint16_t zone, int max
 void P2pNodeDatabase::updateP2pRecord(const P2pNodeRecord *nodeRecord) {
 	P2pNodeRecord* rec = dynamic_cast<P2pNodeRecord*>(nodeRecord->copyData()); __STP(rec);
 
-	const NodeIdentifier* nodeId = nodeRecord->getNodeIdentifier();
+	const NodeIdentifier* nodeId = rec->getNodeIdentifier();
 	NodeIdentifierKey key(nodeId);
 
 	// update create time as last one
@@ -256,13 +255,14 @@ void P2pNodeDatabase::updateP2pRecord(const P2pNodeRecord *nodeRecord) {
 			rec->setCreatedTime(createdTime);
 
 			// zone
-			if(recBase->getZone() != nodeRecord->getZone()){
+			if(recBase->getZone() != rec->getZone()){
 				removeRecord(nodeId);
 			}
 		}
 	}
 
 	this->nodesStore->putData(&key, rec);
+	addZoneIndex(rec);
 }
 
 } /* namespace codablecash */

@@ -26,6 +26,8 @@
 #include "bc_block_body/BlockBody.h"
 
 #include "base/StackRelease.h"
+
+#include "bc/BlockchainSoftwareVersion.h"
 namespace codablecash {
 
 ValidationInstance::ValidationInstance(const File* baseDir) {
@@ -45,7 +47,7 @@ ValidationInstance::~ValidationInstance() {
 void ValidationInstance::initInstance(const CodablecashSystemParam *param, ISystemLogger *logger) {
 	{
 		CodablecashNodeInstance inst(this->instDir, logger, param);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		if(!bl){
 			throw new MulformattedTransactionBinaryException(__FILE__, __LINE__);
 		}

@@ -120,14 +120,14 @@ CodablecashNodeInstance::~CodablecashNodeInstance() {
 	delete this->nodeName;
 }
 
-bool CodablecashNodeInstance::initBlankInstance(uint16_t zoneSelf, uint16_t numZones) {
+bool CodablecashNodeInstance::initBlankInstance(uint16_t zoneSelf, uint16_t numZones, uint8_t netType) {
 	try{
 		File* blockChainDir = this->baseDir->get(BLOCKCHAIN_DIR); __STP(blockChainDir);
 		File* memoryPoolBaseDir = this->baseDir->get(MEMORY_POOL_DIR); __STP(memoryPoolBaseDir);
 		File* statusCacheBaseDir = this->baseDir->get(STATUS_CACHE_DIR); __STP(statusCacheBaseDir);
 		File* tmpCacheBaseDir = this->baseDir->get(TMP_CACHE_DIR); __STP(tmpCacheBaseDir); // managed by ctrl
 
-		CodablecashBlockchain::createBlankBlockchain(blockChainDir, zoneSelf, numZones);
+		CodablecashBlockchain::createBlankBlockchain(blockChainDir, zoneSelf, numZones, netType);
 
 		MemoryPool pool(memoryPoolBaseDir);
 		pool.createBlankPool();
@@ -138,7 +138,7 @@ bool CodablecashNodeInstance::initBlankInstance(uint16_t zoneSelf, uint16_t numZ
 		P2pNodeDnsManager p2pDatabase(this->baseDir);
 		p2pDatabase.createBlankDatabase();
 
-		P2pRequestProcessor requestProcessor(this->baseDir, this->p2pManager, this->p2pDnsManager, this->param, this->logger);
+		P2pRequestProcessor requestProcessor(this->baseDir, this->p2pManager, this->p2pDnsManager, this->param, this->logger, getVersion());
 		requestProcessor.createBlank(this);
 	}
 	catch(Exception* e){
@@ -156,7 +156,7 @@ void CodablecashNodeInstance::load() {
 	File* statusCacheBaseDir = this->baseDir->get(STATUS_CACHE_DIR); __STP(statusCacheBaseDir);
 	File* tmpCacheBaseDir = this->baseDir->get(TMP_CACHE_DIR); __STP(tmpCacheBaseDir);
 
-	this->blockchain = new CodablecashBlockchain(blockChainDir);
+	this->blockchain = new CodablecashBlockchain(blockChainDir, 0);
 	this->blockchain->open();
 
 	this->memoryPool = new MemoryPool(memoryPoolBaseDir);
@@ -198,7 +198,7 @@ void CodablecashNodeInstance::startNetwork(const UnicodeString *host, int port) 
 
 void CodablecashNodeInstance::startProcessors(const NodeIdentifierSource *networkKey, bool suspend) {
 	if(this->p2pRequestProcessor == nullptr){
-		this->p2pRequestProcessor = new P2pRequestProcessor(this->baseDir, this->p2pManager, this->p2pDnsManager, this->param, this->logger);
+		this->p2pRequestProcessor = new P2pRequestProcessor(this->baseDir, this->p2pManager, this->p2pDnsManager, this->param, this->logger, getVersion());
 		if(this->nodeName != nullptr){
 			this->p2pRequestProcessor->setNodeName(this->nodeName);
 		}
@@ -515,7 +515,8 @@ void CodablecashNodeInstance::broadCastShutdownCommand(const NodeIdentifierSourc
 }
 
 void CodablecashNodeInstance::brodacastActiveNodeSycnCommands(const NodeIdentifierSource *source) {
-	P2pNodeDnsManager* dnsManager = this->p2pRequestProcessor->getP2pDnsManager();
+	// P2pNodeDnsManager* dnsManager = this->p2pRequestProcessor->getP2pDnsManager();
+	// NetworkInfoProcessor* processor = this->p2pRequestProcessor->getNetworkInfoProcessor();
 
 	NodeNotifyActiveSyncCommand command;
 	{
@@ -538,9 +539,8 @@ void CodablecashNodeInstance::brodacastActiveNodeSycnCommands(const NodeIdentifi
 
 	command.sign(source);
 
-
-	// TODO:
-
+	// [dns]
+	this->p2pManager->bloadCastSyncCommand(&command, this->p2pRequestProcessor);
 }
 
 int CodablecashNodeInstance::getListningPort() const noexcept {
@@ -552,7 +552,7 @@ void CodablecashNodeInstance::setShardExtendValidator(const AbstractShardExtenti
 }
 
 const BlockchainSoftwareVersion* CodablecashNodeInstance::getVersion() const noexcept {
-	return this->blockchain->getVersion();
+	return this->blockchain != nullptr ? this->blockchain->getVersion() : nullptr;
 }
 
 } /* namespace codablecash */

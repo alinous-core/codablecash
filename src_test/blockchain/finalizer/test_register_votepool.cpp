@@ -33,6 +33,7 @@
 
 #include "bc_finalizer/VoterEntry.h"
 
+#include "bc/BlockchainSoftwareVersion.h"
 using namespace codablecash;
 
 TEST_GROUP(TestRegisterVotePoolGroup) {
@@ -59,7 +60,7 @@ TEST(TestRegisterVotePoolGroup, case01){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 

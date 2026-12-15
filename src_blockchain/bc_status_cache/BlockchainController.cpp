@@ -396,14 +396,14 @@ BlockHeader* BlockchainController::getNblocksBefore(uint16_t zone, const BlockHe
 
 	return __getNblocksBefore(zone, headerId, height, voteBeforeNBlocks);
 }*/
-
+/*
 BlockHeader* BlockchainController::__getNblocksBefore(uint16_t zone,
 		const BlockHeaderId *headerId, uint64_t height, int voteBeforeNBlocks) const {
 	BlockHeaderStoreManager* headerManager = this->blockchain->getHeaderManager(zone);
 
 	return headerManager->getNBlocksBefore(headerId, height, voteBeforeNBlocks);
 }
-
+*/
 void BlockchainController::finalize(uint16_t zone, uint64_t finalizingHeight, const BlockHeaderId *headerId, MemoryPool* memPool) {
 	{
 		UnicodeString* strId = headerId->toString(); __STP(strId);

@@ -87,6 +87,7 @@ const VoteTicket* TicketVoteSelector::selectFromList(ArrayList<const VoteTicket>
 }
 
 ByteBuffer* TicketVoteSelector::makebuffer() {
+	// FIXME [consensus] use block header id
 	ByteBuffer* buff = ByteBuffer::allocateWithEndian(sizeof(uint64_t), true); __STP(buff);
 	buff->putLong(this->height);
 	buff->position(0);

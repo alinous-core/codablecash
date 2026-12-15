@@ -72,7 +72,7 @@ private:
 
 public:
 	//BlockHeader* getNblocksBefore(uint16_t zone, const BlockHeaderId *headerId, uint64_t height, int voteBeforeNBlocks) const;
-	BlockHeader* __getNblocksBefore(uint16_t zone, const BlockHeaderId *headerId, uint64_t height, int voteBeforeNBlocks) const;
+	//BlockHeader* __getNblocksBefore(uint16_t zone, const BlockHeaderId *headerId, uint64_t height, int voteBeforeNBlocks) const;
 
 	IStatusCacheContext* getStatusCacheContext(uint16_t zone, const BlockHeaderId* headerId, uint64_t height);
 	IStatusCacheContext* getStatusCacheContext(uint16_t zone);

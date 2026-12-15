@@ -25,6 +25,7 @@ class P2pNodeRecord;
 class ISystemLogger;
 class NodeIdentifier;
 class NodeNetworkInfo;
+class P2pNodeSyncBuffer;
 
 class P2pNodeDnsManager {
 public:
@@ -40,8 +41,12 @@ public:
 	ArrayList<P2pNodeRecord>* getZoneRecords(uint16_t zone, int maxNum);
 
 	bool removeRecord(const NodeIdentifier* nodeId);
+	P2pNodeRecord* findRecordByNodeId(const NodeIdentifier* nodeId);
 
 	void updateOrAddRecord(const NodeNetworkInfo *nodeNetInfo, ISystemLogger* logger);
+	void updateOrAddRecord(const P2pNodeRecord* p2pNodeRecord, ISystemLogger* logger);
+
+	ArrayList<P2pNodeRecord>* getSyncTargets(int num) const noexcept;
 
 private:
 	void doImportSeeds(uint16_t zone, const UnicodeString* host, int port, ISystemLogger *logger);
@@ -49,6 +54,9 @@ private:
 private:
 	P2pNodeDatabase* database;
 	SysMutex* mutex;
+
+	// buffer
+	P2pNodeSyncBuffer* syncBuffer;
 };
 
 } /* namespace codablecash */

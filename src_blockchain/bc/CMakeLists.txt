@@ -2,6 +2,7 @@
 
 set(__src
 	BlockchainSoftwareVersion.cpp
+	BlockchainSoftwareVersionChecker.cpp
 	CodablecashNodeInstance.cpp
 	CodablecashSystemParam.cpp
 	DebugDefaultLogger.cpp

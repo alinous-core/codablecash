@@ -34,6 +34,7 @@
 #include "pubsub/PubsubCommandException.h"
 
 #include "../../test_utils/TestPortSelection.h"
+#include "bc/BlockchainSoftwareVersion.h"
 using namespace codablecash;
 
 TEST_GROUP(TestP2pInstanceGroup) {
@@ -63,7 +64,7 @@ TEST(TestP2pInstanceGroup, case01){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 
@@ -120,7 +121,7 @@ TEST(TestP2pInstanceGroup, case02_err){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 
@@ -179,7 +180,7 @@ TEST(TestP2pInstanceGroup, case03_err){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 

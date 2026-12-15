@@ -182,6 +182,20 @@ void P2pZone::generateHighPriorityTransferRequest(const ArrayList<NodeIdentifier
 	}
 }
 
+void P2pZone::generateNodeSyncCommandTransferRequest(const NodeNotifyActiveSyncCommand *command, P2pRequestProcessor *processor) {
+	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
+
+	NetworkTransferProcessor* nodeTransferProcessor = processor->getNodeTransferProcessor();
+
+	int maxLoop = this->nodeslist.size();
+	for(int i = 0; i != maxLoop; ++i){
+		BlockchainNodeHandshake* nodeHandshake = this->nodeslist.get(i);
+		const NodeIdentifier* nodeId = nodeHandshake->getNodeId();
+
+		nodeTransferProcessor->reserveNodeSyncCommandTransfer(nodeId, command);
+	}
+}
+
 void P2pZone::generateClientNotifyRequest(AbstractClientNotifyCommand *commnad, P2pRequestProcessor *processor) {
 	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
 

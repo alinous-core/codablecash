@@ -41,6 +41,7 @@ void DnsCheckCommandMessage::execute(ICommandParameter *param) {
 	P2pRequestProcessor* processor = dynamic_cast<P2pRequestProcessor*>(param);
 	ISystemLogger* logger = processor->getLogger();
 
+
 	const UnicodeString* host = this->nodeNetInfo->getHost();
 	if(host != nullptr){
 		checkAndRegister(processor, logger);
@@ -55,7 +56,7 @@ void DnsCheckCommandMessage::checkAndRegister(P2pRequestProcessor* processor, IS
 		ExceptionThrower<PubsubNetworkException>::throwExceptionIfCondition(!con->isConnected(), L"Connection does not reach.", __FILE__, __LINE__);
 	}
 
-	// dns check
+	// dns register
 	P2pNodeDnsManager* dnsManager = processor->getP2pDnsManager();
 	dnsManager->updateOrAddRecord(this->nodeNetInfo, logger);
 }

@@ -29,6 +29,7 @@ class P2pRequestProcessor;
 class AbstractNodeCommand;
 class AbstractClientNotifyCommand;
 class AbstractConsensusNodeCommand;
+class NodeNotifyActiveSyncCommand;
 
 class P2pZone {
 public:
@@ -44,6 +45,8 @@ public:
 
 	void generateTransferRequest(const NodeIdentifier *excludeNodeId, const AbstractNodeCommand *command, P2pRequestProcessor *processor);
 	void generateHighPriorityTransferRequest(const ArrayList<NodeIdentifier>* excludeNodeIds, const AbstractConsensusNodeCommand *command, P2pRequestProcessor *processor);
+
+	void generateNodeSyncCommandTransferRequest(const NodeNotifyActiveSyncCommand *command, P2pRequestProcessor *processor);
 
 	void generateClientNotifyRequest(AbstractClientNotifyCommand *commnad, P2pRequestProcessor *processor);
 

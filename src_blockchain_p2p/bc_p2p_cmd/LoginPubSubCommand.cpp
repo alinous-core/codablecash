@@ -35,6 +35,7 @@
 #include "bc_p2p_processor/P2pRequestProcessor.h"
 #include "bc_p2p_processor/NetworkInfoProcessor.h"
 
+#include "bc/BlockchainSoftwareVersionChecker.h"
 
 namespace codablecash {
 
@@ -98,9 +99,14 @@ AbstractCommandResponse* LoginPubSubCommand::execute(const PubSubId* pubsubId, I
 		CodablecashNodeInstance* inst = dynamic_cast<CodablecashNodeInstance*>(executor);
 		BlochchainP2pManager* p2pMgr = inst->getBlochchainP2pManager();
 
+		// version check
+		const BlockchainSoftwareVersion* sysVersion = inst->getVersion();
+		const BlockchainSoftwareVersion* version = this->nodeNetInfo->getVersion();
+		bool verCheck = BlockchainSoftwareVersionChecker::checkVersion(sysVersion, version);
+
 		BlockchainNodeHandshake* node = p2pMgr->getNodeHandshakeByNodeId(this->nodeId);
 		StackHandshakeReleaser __releaser(node);
-		if(node != nullptr){
+		if(verCheck == false || node != nullptr){
 			ErrorPubsubResponse* res = new ErrorPubsubResponse();
 			return res;
 		}

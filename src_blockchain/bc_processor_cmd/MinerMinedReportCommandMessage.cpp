@@ -54,7 +54,7 @@ void MinerMinedReportCommandMessage::process(CentralProcessor *processor) {
 
 	ctrl->addBlock(this->block);
 
-	// Pos Voting Request
+	// // FIXME[concensus] remove Pos Voting Request
 	{
 		uint16_t zone = this->block->getZone();
 		uint16_t height = this->block->getHeight();
@@ -70,7 +70,7 @@ void MinerMinedReportCommandMessage::process(CentralProcessor *processor) {
 
 	BlockHeaderTransferData* data = BlockHeaderTransferData::createFromBlock(this->block); __STP(data);
 
-	// register header for PoS limit
+	// FIXME[concensus] remove register header for PoS limit
 	{
 		const BlockHeader* header = data->getHeader();
 		uint16_t zone = header->getZone();
@@ -80,7 +80,7 @@ void MinerMinedReportCommandMessage::process(CentralProcessor *processor) {
 
 
 	if(p2pRequestProcessor != nullptr && p2pManager != nullptr){
-		// notify PoS ticket time limits
+		// FIXME[concensus] remove notify PoS ticket time limits
 		{
 			ReportNonceCalculatedNodeCommand cmd;
 			const BlockHeader* header = data->getHeader();

@@ -50,7 +50,9 @@ const UnicodeString CodablecashBlockchain::KEY_BLOCK_VERSION_MAJOR(L"version_maj
 const UnicodeString CodablecashBlockchain::KEY_BLOCK_VERSION_MINOR(L"version_minor");
 const UnicodeString CodablecashBlockchain::KEY_BLOCK_VERSION_PATCH(L"version_patch");
 
-CodablecashBlockchain::CodablecashBlockchain(const File *baseDir, uint16_t zoneSelf, uint16_t numZones) {
+const UnicodeString CodablecashBlockchain::KEY_NET_TYPE(L"net_type");
+
+CodablecashBlockchain::CodablecashBlockchain(const File *baseDir, uint16_t zoneSelf, uint16_t numZones, uint8_t netType) {
 	this->baseDir = new File(*baseDir);
 	this->zonesStore = new ArrayList<ZoneStore>();
 	this->zoneSelf = zoneSelf;
@@ -59,21 +61,22 @@ CodablecashBlockchain::CodablecashBlockchain(const File *baseDir, uint16_t zoneS
 	this->sectionLimit = DEFAULT_SECTION_LIMIT;
 
 	this->configStore = nullptr;
-	this->version = new BlockchainSoftwareVersion(0, 1, 0);
+	this->version = new BlockchainSoftwareVersion(0, 1, 0, netType);
 
 	this->rwLock = new ConcurrentGate();
 	this->processor = nullptr;
 	this->listnerLock = new SysMutex();
 }
 
-CodablecashBlockchain::CodablecashBlockchain(const File* baseDir) {
+CodablecashBlockchain::CodablecashBlockchain(const File* baseDir, uint8_t netType) {
 	this->baseDir = new File(*baseDir);
 	this->zonesStore = new ArrayList<ZoneStore>();
 	this->zoneSelf = 0;
 	this->numZones = 0;
 	this->sectionLimit = 0;
 	this->configStore = nullptr;
-	this->version = new BlockchainSoftwareVersion(0, 1, 0);
+
+	this->version = new BlockchainSoftwareVersion(0, 1, 0, netType);
 
 	this->rwLock = new ConcurrentGate();
 	this->processor = nullptr;
@@ -126,27 +129,27 @@ void CodablecashBlockchain::close() noexcept {
 	this->configStore = nullptr;
 }
 
-void CodablecashBlockchain::createBlankBlockchain(const File *baseDir, uint16_t zoneSelf, uint16_t numZones) {
+void CodablecashBlockchain::createBlankBlockchain(const File *baseDir, uint16_t zoneSelf, uint16_t numZones, uint8_t netType) {
 	if(baseDir->exists()){
 		throw new BlockchainStoreException(L"Blockchain already exists.", __FILE__, __LINE__);
 	}
 	baseDir->mkdirs();
 
-	CodablecashBlockchain* chain = new CodablecashBlockchain(baseDir, zoneSelf, numZones); __STP(chain);
+	CodablecashBlockchain* chain = new CodablecashBlockchain(baseDir, zoneSelf, numZones, netType); __STP(chain);
 	chain->initBlankchain();
 }
 
 void CodablecashBlockchain::initBlankchain() {
 	this->configStore = new StatusStore(this->baseDir, &CodablecashBlockchain::CONFIG_BIN_FILE);
 
-	saveCondig();
+	saveConfig();
 	initZonesStore();
 }
 
 void CodablecashBlockchain::addZone(uint16_t zone) {
 	if(zone == this->numZones){
 		this->numZones++;
-		saveCondig();
+		saveConfig();
 
 		initZone(zone);
 
@@ -178,7 +181,7 @@ void CodablecashBlockchain::initZone(uint16_t zone) {
 	this->zonesStore->addElement(store);
 }
 
-void CodablecashBlockchain::saveCondig() {
+void CodablecashBlockchain::saveConfig() {
 	this->configStore->addShortValue(&KEY_SECTION_LIMIT, this->sectionLimit);
 	this->configStore->addShortValue(&KEY_ZONE_SELF, this->zoneSelf);
 	this->configStore->addShortValue(&KEY_NUM_ZONES, this->numZones);
@@ -186,6 +189,7 @@ void CodablecashBlockchain::saveCondig() {
 	this->configStore->addShortValue(&KEY_BLOCK_VERSION_MAJOR, this->version->getMajor());
 	this->configStore->addShortValue(&KEY_BLOCK_VERSION_MINOR, this->version->getMinor());
 	this->configStore->addShortValue(&KEY_BLOCK_VERSION_PATCH, this->version->getPatch());
+	this->configStore->addShortValue(&KEY_NET_TYPE, this->version->getNetType());
 }
 
 void CodablecashBlockchain::addListner(IBlockchainEventListner *listner) noexcept {
@@ -235,9 +239,10 @@ void CodablecashBlockchain::loadCondig() {
 	int major = this->configStore->getShortValue(&KEY_BLOCK_VERSION_MAJOR);
 	int minor = this->configStore->getShortValue(&KEY_BLOCK_VERSION_MINOR);
 	int patch = this->configStore->getShortValue(&KEY_BLOCK_VERSION_PATCH);
+	uint8_t netType = this->configStore->getShortValue(&KEY_NET_TYPE);
 
 	delete this->version;
-	this->version = new BlockchainSoftwareVersion(major, minor, patch);
+	this->version = new BlockchainSoftwareVersion(major, minor, patch, netType);
 }
 
 void CodablecashBlockchain::addBlock(MemPoolTransaction* memTrx, const Block *block) {

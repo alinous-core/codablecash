@@ -24,6 +24,7 @@ namespace codablecash {
 class NodeIdentifier;
 class P2PZoneConnectionInfo;
 class BlockchainSoftwareVersion;
+class NodeNetworkInfo;
 
 class P2pNodeRecord : public IBlockObject {
 public:
@@ -32,6 +33,7 @@ public:
 
 	static P2pNodeRecord* createIpV6Record(uint16_t zone, const NodeIdentifier* nodeId, const UnicodeString*canonicalName, const wchar_t* host, int port, const BlockchainSoftwareVersion* version);
 	static P2pNodeRecord* createIpV6Record(uint16_t zone, const NodeIdentifier* nodeId, const UnicodeString*canonicalName, const UnicodeString* host, int port, const BlockchainSoftwareVersion* version);
+	static P2pNodeRecord* createIpV4Record(uint16_t zone, const NodeIdentifier* nodeId, const UnicodeString*canonicalName, const UnicodeString* host, int port, const BlockchainSoftwareVersion* version);
 
 	P2pNodeRecord(const P2pNodeRecord& inst);
 	P2pNodeRecord();
@@ -45,7 +47,9 @@ public:
 
 	void setNodeId(const NodeIdentifier* nodeId);
 	void setCanonicalName(const UnicodeString* cname);
+	void setProtocol(int protocol);
 	void setAddress(const UnicodeString* host, int port);
+	void setPort(int port);
 
 	void setVersion(const BlockchainSoftwareVersion* version);
 
@@ -85,12 +89,18 @@ public:
 		this->lastUpdatedTime = tm;
 	}
 
+	const BlockchainSoftwareVersion* getVersion() const noexcept {
+		return this->version;
+	}
+
 	void updateLastupdatedTime() noexcept;
 
 	UnicodeString* toString() const noexcept;
 
 	bool nodeIdEquals(const P2pNodeRecord* rec) const noexcept;
+	bool addressEquals(const P2pNodeRecord* rec) const noexcept;
 
+	NodeNetworkInfo* toP2pNodeRecord() const noexcept;
 
 private:
 	uint16_t zone;

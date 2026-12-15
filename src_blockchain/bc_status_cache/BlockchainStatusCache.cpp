@@ -204,7 +204,7 @@ void BlockchainStatusCache::postBlockAdded(const Block *block, CodablecashBlockc
 	uint16_t zone = block->getZone();
 	ZoneStatusCache* cache = this->zoneList.get(zone);
 
-	// check finalize
+	// FIXME [consensus] check finalize
 	int votePerBlock = this->config->getVotePerBlock();
 	if(block->isFinalizing(votePerBlock)){
 		reportFinalizing(zone, block, chain);

@@ -17,6 +17,7 @@
 
 #include "bc_trx_genesis/GenesisTransaction.h"
 
+#include "bc/BlockchainSoftwareVersion.h"
 
 using namespace codablecash;
 
@@ -62,11 +63,11 @@ TEST(TestBlockGenesisGroup, genesis02){
 
 	{
 		uint16_t zoneSelf = 0;
-		CodablecashBlockchain::createBlankBlockchain(baseDir, zoneSelf, 1);
+		CodablecashBlockchain::createBlankBlockchain(baseDir, zoneSelf, 1, BlockchainSoftwareVersion::MAIN_NET);
 	}
 
 	{
-		CodablecashBlockchain chain(baseDir);
+		CodablecashBlockchain chain(baseDir, BlockchainSoftwareVersion::MAIN_NET);
 		chain.open();
 
 		Block block(0, 1);
@@ -91,7 +92,7 @@ TEST(TestBlockGenesisGroup, genesis01){
 
 	{
 		uint16_t zoneSelf = 0;
-		CodablecashBlockchain::createBlankBlockchain(baseDir, zoneSelf, 1);
+		CodablecashBlockchain::createBlankBlockchain(baseDir, zoneSelf, 1, BlockchainSoftwareVersion::MAIN_NET);
 	}
 
 	{
@@ -99,7 +100,7 @@ TEST(TestBlockGenesisGroup, genesis01){
 		try{
 			// error case
 			uint16_t zoneSelf = 0;
-			CodablecashBlockchain::createBlankBlockchain(baseDir, zoneSelf, 1);
+			CodablecashBlockchain::createBlankBlockchain(baseDir, zoneSelf, 1, BlockchainSoftwareVersion::MAIN_NET);
 		}
 		catch(BlockchainStoreException* e){
 			ex = e;
@@ -109,7 +110,7 @@ TEST(TestBlockGenesisGroup, genesis01){
 	}
 
 	{
-		CodablecashBlockchain chain(baseDir);
+		CodablecashBlockchain chain(baseDir, BlockchainSoftwareVersion::MAIN_NET);
 	}
 }
 

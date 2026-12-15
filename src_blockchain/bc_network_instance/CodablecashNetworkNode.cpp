@@ -70,9 +70,9 @@ void CodablecashNetworkNode::setNetworkConfig(const CodablecashNetworkNodeConfig
 	this->nwconfig = new CodablecashNetworkNodeConfig(*nwconfig);
 }
 
-bool CodablecashNetworkNode::initBlank(uint16_t zoneSelf, int numZones) {
+bool CodablecashNetworkNode::initBlank(uint16_t zoneSelf, int numZones, uint8_t netType) {
 	CodablecashNodeInstance inst(this->baseDir, this->logger, this->nwconfig->getSysConfig());
-	bool bl = inst.initBlankInstance(zoneSelf, numZones);
+	bool bl = inst.initBlankInstance(zoneSelf, numZones, netType);
 
 	return bl;
 }

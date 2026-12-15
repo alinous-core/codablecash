@@ -56,7 +56,7 @@ public:
 	CodablecashNodeInstance(const File* baseDir, ISystemLogger* logger, const CodablecashSystemParam* param);
 	virtual ~CodablecashNodeInstance();
 
-	bool initBlankInstance(uint16_t zoneSelf, uint16_t numZones);
+	bool initBlankInstance(uint16_t zoneSelf, uint16_t numZones, uint8_t netType);
 
 	void load();
 	void initCacheStatus();

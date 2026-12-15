@@ -10,7 +10,11 @@
 
 #include "pubsub_cmd/AbstractCommandResponse.h"
 
+#include "base/ArrayList.h"
+
 namespace codablecash {
+
+class P2pNodeRecord;
 
 class NodeNotifyActiveSyncCommandResponse : public AbstractCommandResponse {
 public:
@@ -22,6 +26,15 @@ public:
 	virtual void toBinary(ByteBuffer* buff) const;
 
 	virtual UnicodeString* toString() const noexcept;
+
+	void addAll(const ArrayList<P2pNodeRecord>* inlist) noexcept;
+
+	const ArrayList<P2pNodeRecord>* getRecordList() const noexcept {
+		return this->list;
+	}
+
+private:
+	ArrayList<P2pNodeRecord>* list;
 };
 
 } /* namespace codablecash */

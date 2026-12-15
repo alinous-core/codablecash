@@ -5,8 +5,6 @@
  *      Author: iizuka
  */
 
-#include "bc_p2p_processor/NetworkTransferClientNotifyCommand.h"
-
 #include "bc_network/NodeIdentifier.h"
 
 #include "bc_p2p_cmd_client_notify/AbstractClientNotifyCommand.h"
@@ -26,21 +24,22 @@
 #include "bc/ISystemLogger.h"
 
 #include "bc/ExceptionThrower.h"
+#include "bc_p2p_processor/NetworkTransferClientNotifyCommandMessage.h"
 
 
 namespace codablecash {
 
-NetworkTransferClientNotifyCommand::NetworkTransferClientNotifyCommand(const NodeIdentifier *nodeId, const AbstractClientNotifyCommand *command) {
+NetworkTransferClientNotifyCommandMessage::NetworkTransferClientNotifyCommandMessage(const NodeIdentifier *nodeId, const AbstractClientNotifyCommand *command) {
 	this->nodeId = dynamic_cast<NodeIdentifier*>(nodeId->copyData());
 	this->command = dynamic_cast<AbstractClientNotifyCommand*>(command->copyData());
 }
 
-NetworkTransferClientNotifyCommand::~NetworkTransferClientNotifyCommand() {
+NetworkTransferClientNotifyCommandMessage::~NetworkTransferClientNotifyCommandMessage() {
 	delete this->nodeId;
 	delete this->command;
 }
 
-void NetworkTransferClientNotifyCommand::execute(ICommandParameter *param) {
+void NetworkTransferClientNotifyCommandMessage::execute(ICommandParameter *param) {
 	P2pRequestProcessor* processor = dynamic_cast<P2pRequestProcessor*>(param);
 	ISystemLogger* logger = processor->getLogger();
 

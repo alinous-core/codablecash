@@ -22,6 +22,7 @@ namespace codablecash {
 
 class NodeNetworkInfo;
 class NodeIdentifier;
+class BlockchainSoftwareVersion;
 
 class AbstractConsensusNodeCommand : public AbstractNodeCommand {
 public:
@@ -38,8 +39,8 @@ public:
 	virtual bool validateCommand(CodablecashNodeInstance* inst, bool suspend) const;
 
 
-	void addHistory(uint16_t zone, const NodeIdentifier* nodeId, int protocol, const UnicodeString* host, uint32_t port);
-	void addHistory(uint16_t zone, const NodeIdentifier* nodeId, const SystemTimestamp* timestamp, int protocol, const UnicodeString* host, uint32_t port);
+	void addHistory(uint16_t zone, const NodeIdentifier* nodeId, int protocol, const UnicodeString* host, uint32_t port, const BlockchainSoftwareVersion* version);
+	void addHistory(uint16_t zone, const NodeIdentifier* nodeId, const SystemTimestamp* timestamp, int protocol, const UnicodeString* host, uint32_t port, const BlockchainSoftwareVersion* version);
 
 	const ArrayList<NodeNetworkInfo>* getHistory() const noexcept {
 		return this->history;

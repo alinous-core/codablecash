@@ -49,6 +49,7 @@
 
 #include "bc_p2p_client/StackClientListnerRemover.h"
 
+#include "bc/BlockchainSoftwareVersion.h"
 
 #include "TransactionWaiter.h"
 
@@ -89,7 +90,7 @@ void InstanceDriver::initWallet(int numWallet) {
 void InstanceDriver::initInstance(const CodablecashSystemParam *config) {
 	{
 		CodablecashNodeInstance inst(this->instDir, this->logger, config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		if(!bl){
 			throw new MulformattedTransactionBinaryException(__FILE__, __LINE__);
 		}
@@ -106,7 +107,7 @@ void InstanceDriver::initInstance(const CodablecashSystemParam *config) {
 void InstanceDriver::initInstance(CodablecashSystemParam *config, const IInstanceMemberAllocator *alloc) {
 	{
 		CodablecashNodeInstance inst(this->instDir, this->logger, config, alloc);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		if(!bl){
 			throw new MulformattedTransactionBinaryException(__FILE__, __LINE__);
 		}

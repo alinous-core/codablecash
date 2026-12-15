@@ -35,7 +35,7 @@ TEST(TestArrayNetworkSeederGroup, case01) {
 	UnicodeString can01(L"node01");
 	UnicodeString can02(L"node02");
 
-	BlockchainSoftwareVersion ver(1, 0 ,0);
+	BlockchainSoftwareVersion ver(1, 0 ,0, BlockchainSoftwareVersion::MAIN_NET);
 
 	P2pNodeRecord* rec01 = P2pNodeRecord::createIpV6Record(0, &nodeId01, &can01, L"localhost", 1000, &ver); __STP(rec01);
 	P2pNodeRecord* rec02 = P2pNodeRecord::createIpV6Record(0, &nodeId02, &can02, L"localhost2", 1000, &ver); __STP(rec02);

@@ -15,13 +15,16 @@
 #include "base/UnicodeString.h"
 #include "base/StackRelease.h"
 
-#include "bc_base/BinaryUtils.h"
+#include "base_timestamp/SystemTimestamp.h"
 
-#include "bc_p2p_info/P2PZoneConnectionInfo.h"
+#include "bc_base/BinaryUtils.h"
 
 #include "numeric/BigInteger.h"
 
 #include "bc/BlockchainSoftwareVersion.h"
+
+#include "bc_p2p_cmd_network/NodeNetworkInfo.h"
+
 
 namespace codablecash {
 
@@ -61,6 +64,22 @@ P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifi
 
 P2pNodeRecord* P2pNodeRecord::createIpV6Record(uint16_t zone, const NodeIdentifier *nodeId, const UnicodeString *canonicalName, const UnicodeString *host, int port, const BlockchainSoftwareVersion* version) {
 	P2pNodeRecord* inst = new P2pNodeRecord();
+
+	inst->setNodeId(nodeId);
+	inst->setCanonicalName(canonicalName);
+	inst->setZone(zone);
+
+	inst->setAddress(host, port);
+	inst->setVersion(version);
+
+	return inst;
+}
+
+P2pNodeRecord* P2pNodeRecord::createIpV4Record(uint16_t zone, const NodeIdentifier *nodeId, const UnicodeString *canonicalName,
+		const UnicodeString *host, int port, const BlockchainSoftwareVersion *version) {
+	P2pNodeRecord* inst = new P2pNodeRecord();
+
+	inst->setProtocol(P2pNodeRecord::TCP_IP_V4);
 
 	inst->setNodeId(nodeId);
 	inst->setCanonicalName(canonicalName);
@@ -163,6 +182,10 @@ void P2pNodeRecord::setCanonicalName(const UnicodeString *cname) {
 	this->canonicalName = cname != nullptr ? new UnicodeString(cname) : nullptr;
 }
 
+void P2pNodeRecord::setProtocol(int protocol) {
+	this->protocol = protocol;
+}
+
 void P2pNodeRecord::setAddress(const UnicodeString *host, int port) {
 	delete this->host;
 	this->host = new UnicodeString(host);
@@ -212,6 +235,17 @@ UnicodeString* P2pNodeRecord::toString() const noexcept {
 
 bool P2pNodeRecord::nodeIdEquals(const P2pNodeRecord *rec) const noexcept {
 	return this->nodeId->equals(rec->nodeId);
+}
+
+NodeNetworkInfo* P2pNodeRecord::toP2pNodeRecord() const noexcept {
+	SystemTimestamp tm(this->lastUpdatedTime, 0);
+
+	NodeNetworkInfo* info = new NodeNetworkInfo(this->zone, this->nodeId, &tm, this->protocol, this->host, this->port, this->version);
+	return info;
+}
+
+bool P2pNodeRecord::addressEquals(const P2pNodeRecord *rec) const noexcept {
+	return this->zone == rec->zone && this->protocol == rec->protocol && this->host->equals(rec->host) && this->port == port;
 }
 
 } /* namespace codablecash */

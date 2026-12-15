@@ -7,6 +7,8 @@
 
 #include "bc_p2p_info/P2pNodeDatabase.h"
 #include "bc_p2p_info/P2pNodeRecord.h"
+#include "bc_p2p_info/P2pNodeDnsManager.h"
+#include "bc_p2p_info/P2pNodeSyncBuffer.h"
 
 #include "bc_p2p_client/P2pClient.h"
 
@@ -14,6 +16,7 @@
 #include "base/StackRelease.h"
 
 #include "bc_p2p_cmd_client/DownloadDnsInfoCommand.h"
+#include "bc_p2p_cmd_client/DownloadDnsInfoCommandResponse.h"
 
 #include "pubsub_cmd/AbstractCommandResponse.h"
 
@@ -22,20 +25,23 @@
 
 #include "bc/ISystemLogger.h"
 
-#include "bc_p2p_cmd_client/DownloadDnsInfoCommandResponse.h"
-
 #include "bc_p2p_cmd_network/NodeNetworkInfo.h"
-#include "bc_p2p_info/P2pNodeDnsManager.h"
+
+
 namespace codablecash {
 
 P2pNodeDnsManager::P2pNodeDnsManager(const File* baseDir) {
 	this->database = new P2pNodeDatabase(baseDir);
 	this->mutex = new SysMutex();
+
+	this->syncBuffer = new P2pNodeSyncBuffer(256);
 }
 
 P2pNodeDnsManager::~P2pNodeDnsManager() {
 	delete this->database;
 	delete this->mutex;
+
+	delete this->syncBuffer;
 }
 
 void P2pNodeDnsManager::createBlankDatabase() {
@@ -111,12 +117,33 @@ bool P2pNodeDnsManager::removeRecord(const NodeIdentifier *nodeId) {
 	return this->database->removeRecord(nodeId);
 }
 
+P2pNodeRecord* P2pNodeDnsManager::findRecordByNodeId(const NodeIdentifier *nodeId) {
+	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
+
+	P2pNodeRecord* record = this->database->findRecord(nodeId); __STP(record);
+	return __STP_MV(record);
+}
+
 void P2pNodeDnsManager::updateOrAddRecord(const NodeNetworkInfo *nodeNetInfo, ISystemLogger* logger) {
 	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
 
 	P2pNodeRecord* p2pNodeRecord = nodeNetInfo->toP2pNodeRecord(); __STP(p2pNodeRecord);
 
 	this->database->updateP2pRecord(p2pNodeRecord);
+	this->syncBuffer->add(p2pNodeRecord);
+}
+
+void P2pNodeDnsManager::updateOrAddRecord(const P2pNodeRecord *p2pNodeRecord, ISystemLogger *logger) {
+	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
+
+	this->database->updateP2pRecord(p2pNodeRecord);
+	this->syncBuffer->add(p2pNodeRecord);
+}
+
+ArrayList<P2pNodeRecord>* P2pNodeDnsManager::getSyncTargets(int num) const noexcept {
+	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
+
+	return this->syncBuffer->getSyncTargets(num);
 }
 
 } /* namespace codablecash */

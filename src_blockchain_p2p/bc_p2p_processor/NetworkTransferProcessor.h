@@ -18,6 +18,7 @@ class ISystemLogger;
 class NodeIdentifier;
 class AbstractNodeCommand;
 class AbstractClientNotifyCommand;
+class NodeNotifyActiveSyncCommand;
 
 class NetworkTransferProcessor {
 public:
@@ -31,6 +32,7 @@ public:
 
 	void reserveTransfer(const NodeIdentifier* nodeId, const AbstractNodeCommand *command);
 	void reserveTransferHighPriority(const NodeIdentifier* nodeId, const AbstractNodeCommand *command);
+	void reserveNodeSyncCommandTransfer(const NodeIdentifier* nodeId, const NodeNotifyActiveSyncCommand *command);
 	void reserveClientNotifyTransfer(const NodeIdentifier* nodeId, const AbstractClientNotifyCommand *command);
 
 private:

@@ -10,6 +10,7 @@
 #include "bc_p2p_cmd_network/NodeNotifyActiveSyncCommandResponse.h"
 
 #include "bc_p2p_processor/P2pRequestProcessor.h"
+#include "bc_p2p_processor/NetworkInfoProcessor.h"
 
 #include "bc/CodablecashNodeInstance.h"
 
@@ -23,6 +24,10 @@
 #include "bc_base/BinaryUtils.h"
 
 #include "bc_network/NodeIdentifier.h"
+
+#include "bc_p2p_info/P2pNodeDnsManager.h"
+#include "bc_p2p_info/P2pNodeRecord.h"
+
 
 namespace codablecash {
 
@@ -85,10 +90,18 @@ AbstractCommandResponse* NodeNotifyActiveSyncCommand::executeAsNode(BlockchainNo
 	this->nodeNetInfo->setHost(hostIp); // override
 
 	NetworkInfoProcessor* netInfoProcessor = processer->getNetworkInfoProcessor();
-	P2pNodeDnsManager* DnsManager = processer->getP2pDnsManager();
+	P2pNodeDnsManager* dnsManager = processer->getP2pDnsManager();
 
-	// TODO watch LoginPubSubCommand
+	// [dns] watch LoginPubSubCommand
 	NodeNotifyActiveSyncCommandResponse* response = new NodeNotifyActiveSyncCommandResponse(); __STP(response);
+	{
+		ArrayList<P2pNodeRecord>* list = dnsManager->getSyncTargets(256); __STP(list);
+		list->setDeleteOnExit();
+		response->addAll(list);
+	}
+
+	// request check and add
+	netInfoProcessor->requestDnsCheck(this->nodeNetInfo);
 
 	return __STP_MV(response);
 }

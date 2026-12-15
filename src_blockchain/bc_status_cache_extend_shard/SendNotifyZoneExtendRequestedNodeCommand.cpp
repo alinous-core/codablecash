@@ -159,7 +159,8 @@ AbstractCommandResponse* SendNotifyZoneExtendRequestedNodeCommand::executeAsNode
 					const UnicodeString* host = manager->getHost();
 					uint32_t port = manager->getPort();
 
-					command.addHistory(zone, &nodeId, protocol, host, port);
+					const BlockchainSoftwareVersion* version = inst->getVersion();
+					command.addHistory(zone, &nodeId, protocol, host, port, version);
 				}
 
 				command.sign(nwkey);

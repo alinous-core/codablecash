@@ -35,12 +35,13 @@ class PendingProcessorCommandsQueue;
 class AbstractNodeCommand;
 class PendingCommandData;
 class P2pNodeDnsManager;
+class BlockchainSoftwareVersion;
 
 class P2pRequestProcessor : public ICommandParameter {
 public:
 	static const constexpr wchar_t* BASE_DIR{L"p2pprocessor"};
 
-	P2pRequestProcessor(const File* baseDir, BlochchainP2pManager* p2pManager, P2pNodeDnsManager* p2pDnsManager, CodablecashSystemParam* config, ISystemLogger* logger);
+	P2pRequestProcessor(const File* baseDir, BlochchainP2pManager* p2pManager, P2pNodeDnsManager* p2pDnsManager, CodablecashSystemParam* config, ISystemLogger* logger, const BlockchainSoftwareVersion* version);
 	virtual ~P2pRequestProcessor();
 
 	void createBlank(CodablecashNodeInstance* inst);
@@ -96,6 +97,10 @@ public:
 		return this->nodeName;
 	}
 
+	const BlockchainSoftwareVersion* getVersion() const noexcept {
+		return this->version;
+	}
+
 private:
 	void processData(CodablecashNodeInstance* inst, PendingCommandData* data);
 
@@ -121,6 +126,8 @@ private:
 	PendingProcessorCommandsQueue* pendingQueue;
 
 	UnicodeString* nodeName;
+
+	const BlockchainSoftwareVersion* version;
 };
 
 } /* namespace codablecash */

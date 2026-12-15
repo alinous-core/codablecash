@@ -10,12 +10,17 @@
 
 #include <cstdint>
 
+#include "base/ArrayList.h"
+
+using namespace alinous;
+
 namespace codablecash {
 
 class MultipleCommandProcessor;
 class P2pRequestProcessor;
 class ISystemLogger;
 class NodeNetworkInfo;
+class P2pNodeRecord;
 
 /********************
  * handle DNS info
@@ -31,6 +36,8 @@ public:
 	void shutdown();
 
 	void requestDnsCheck(const NodeNetworkInfo* nodeNetInfo);
+
+	void requestDnsListCheck(const ArrayList<P2pNodeRecord>* list);
 
 private:
 	MultipleCommandProcessor* executor;

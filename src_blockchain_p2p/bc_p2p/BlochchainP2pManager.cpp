@@ -371,7 +371,6 @@ void BlochchainP2pManager::broadCastAllZones(const NodeIdentifier *excludeNodeId
 			__broadCastWithinZone(i, excludeNodeId, command, processor);
 		}
 	}
-
 }
 
 void BlochchainP2pManager::__broadCastWithinZone(uint16_t zone, const NodeIdentifier *excludeNodeId, const AbstractNodeCommand *command,
@@ -391,6 +390,7 @@ void BlochchainP2pManager::bloadCastHighPriorityWithinZone(uint16_t zoneSelf, co
 
 	if(!this->end){
 		P2pZone* p2pzone = this->zones->get(zoneSelf);
+		p2pzone->generateHighPriorityTransferRequest(excludeNodeIds, command, processor);
 	}
 }
 
@@ -403,6 +403,19 @@ void BlochchainP2pManager::bloadCastHighPriorityAllZones(const ArrayList<NodeIde
 			P2pZone* p2pzone = this->zones->get(i);
 
 			p2pzone->generateHighPriorityTransferRequest(excludeNodeIds, command, processor);
+		}
+	}
+}
+
+void BlochchainP2pManager::bloadCastSyncCommand(const NodeNotifyActiveSyncCommand *command, P2pRequestProcessor *processor) {
+	StackUnlocker __lock(this->mutex, __FILE__, __LINE__);
+
+	if(!this->end){
+		int maxLoop = this->zones->size();
+		for(int i = 0; i != maxLoop; ++i){
+			P2pZone* p2pzone = this->zones->get(i);
+
+			p2pzone->generateNodeSyncCommandTransferRequest(command, processor);
 		}
 	}
 }

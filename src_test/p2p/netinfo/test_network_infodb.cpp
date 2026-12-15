@@ -41,7 +41,7 @@ TEST(TestNetworkInfodbGroup, case01){
 		NodeIdentifier nodeId = source->toNodeIdentifier();
 
 		{
-			BlockchainSoftwareVersion ver(1, 0 ,0);
+			BlockchainSoftwareVersion ver(1, 0 ,0, BlockchainSoftwareVersion::MAIN_NET);
 			P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 			info.addRecord(rec);
 		}
@@ -75,12 +75,12 @@ TEST(TestNetworkInfodbGroup, case02){
 	NodeIdentifier nodeId2 = source2->toNodeIdentifier();
 
 	{
-		BlockchainSoftwareVersion ver(1, 0 ,0);
+		BlockchainSoftwareVersion ver(1, 0 ,0, BlockchainSoftwareVersion::MAIN_NET);
 		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 		info.addRecord(rec);
 	}
 	{
-		BlockchainSoftwareVersion ver(1, 0 ,0);
+		BlockchainSoftwareVersion ver(1, 0 ,0, BlockchainSoftwareVersion::MAIN_NET);
 		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId2, nullptr, L"myhost", 10000, &ver); __STP(rec);
 		info.addRecord(rec);
 	}
@@ -118,7 +118,7 @@ TEST(TestNetworkInfodbGroup, update01){
 
 	uint64_t first, last;
 	{
-		BlockchainSoftwareVersion ver(1, 0 ,0);
+		BlockchainSoftwareVersion ver(1, 0 ,0, BlockchainSoftwareVersion::MAIN_NET);
 		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 		info.updateP2pRecord(rec);
 
@@ -128,7 +128,7 @@ TEST(TestNetworkInfodbGroup, update01){
 	Os::usleep(1000*1000);
 
 	{
-		BlockchainSoftwareVersion ver(1, 0 ,0);
+		BlockchainSoftwareVersion ver(1, 0 ,0, BlockchainSoftwareVersion::MAIN_NET);
 		P2pNodeRecord* rec = P2pNodeRecord::createIpV6Record(0, &nodeId, nullptr, L"testhost", 10000, &ver); __STP(rec);
 		info.updateP2pRecord(rec);
 

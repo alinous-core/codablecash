@@ -67,10 +67,7 @@ public:
 	void setTicketVoterFeeBasisPoint(uint64_t ticketVoterFeeBasisPoint) noexcept;
 
 	uint16_t getVoteBeforeNBlocks(uint64_t height) const noexcept;
-	void setVoteBeforeNBlocks(uint16_t voteBeforeNBlocks) noexcept;
-
 	uint16_t getVoteBlockIncludeAfterNBlocks(uint64_t height) const noexcept;
-	void setVoteBlockIncludeAfterNBlocks(uint16_t voteBlockIncludeAfterNBlocks) noexcept;
 
 	uint8_t getVotePerBlock() const noexcept {
 		return this->votePerBlock;

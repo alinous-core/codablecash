@@ -118,7 +118,7 @@ void NodeNetworkInfo::toBinary(ByteBuffer *buff) const {
 	BinaryUtils::putString(buff, this->host);
 	buff->putInt(this->port);
 
-	this->version->binarySize();
+	this->version->toBinary(buff);
 }
 
 NodeNetworkInfo* NodeNetworkInfo::fromBinary(ByteBuffer *buff) {
@@ -138,8 +138,7 @@ NodeNetworkInfo* NodeNetworkInfo::fromBinary(ByteBuffer *buff) {
 	UnicodeString* host = BinaryUtils::getString(buff); __STP(host);
 	uint32_t port = buff->getInt();
 
-	SoftwareVersion* sversion = BlockchainSoftwareVersion::createFromBinary(buff); __STP(sversion);
-	BlockchainSoftwareVersion* version = dynamic_cast<BlockchainSoftwareVersion*>(version);
+	BlockchainSoftwareVersion* version = BlockchainSoftwareVersion::createFromBinary(buff); __STP(version);
 	BinaryUtils::checkNotNull(version);
 
 	NodeNetworkInfo* inst = new NodeNetworkInfo(zone, nodeId, timestamp, protocol, host, port, version);
@@ -173,7 +172,14 @@ IClientSocket* NodeNetworkInfo::getConnection() {
 }
 
 P2pNodeRecord* NodeNetworkInfo::toP2pNodeRecord() const noexcept {
-	P2pNodeRecord* record = P2pNodeRecord::createIpV6Record(this->zone, this->nodeId, this->canonicalName, this->host, this->port, this->version); __STP(record);
+	P2pNodeRecord* record = nullptr;
+
+	if(this->protocol == P2pNodeRecord::TCP_IP_V4){
+		record = P2pNodeRecord::createIpV4Record(this->zone, this->nodeId, this->canonicalName, this->host, this->port, this->version);
+	}else{
+		record = P2pNodeRecord::createIpV6Record(this->zone, this->nodeId, this->canonicalName, this->host, this->port, this->version);
+	}
+	__STP(record);
 
 	return __STP_MV(record);
 }

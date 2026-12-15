@@ -180,6 +180,7 @@ AbstractCommandResponse* ReportNonceCalculatedNodeCommand::executeAsNode(Blockch
 		// add self to the history
 		NodeIdentifierSource* nwkey = p2pRequestProcessor->getNetworkKey();
 		{
+			const BlockchainSoftwareVersion* version = inst->getVersion();
 			uint16_t zone = inst->getZoneSelf();
 			NodeIdentifier nodeId = nwkey->toNodeIdentifier();
 
@@ -187,7 +188,7 @@ AbstractCommandResponse* ReportNonceCalculatedNodeCommand::executeAsNode(Blockch
 			const UnicodeString* host = p2pManager->getHost();
 			uint32_t port = p2pManager->getPort();
 
-			cmd.addHistory(zone, &nodeId, protocol, host, port);
+			cmd.addHistory(zone, &nodeId, protocol, host, port, version);
 		}
 		cmd.sign(nwkey);
 

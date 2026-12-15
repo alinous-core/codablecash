@@ -54,6 +54,12 @@ public:
 
 	P2pNodeRecord* toP2pNodeRecord() const noexcept;
 
+	const BlockchainSoftwareVersion* getVersion() const noexcept {
+		return this->version;
+	}
+
+
+
 private:
 	/***
 	 * Refer P2pNodeRecord class

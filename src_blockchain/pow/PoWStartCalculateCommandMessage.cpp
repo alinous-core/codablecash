@@ -67,7 +67,7 @@ void PoWStartCalculateCommandMessage::process(PoWManager *manager) {
 	}
 	__STP(targetLastBlock);
 
-	// [consensus] wait for Pos Limit
+	// FIXME [consensus] wait for Pos Limit
 	BlockchainController* ctrl = generator->getBlockchainController();
 	if(ctrl != nullptr){
 		uint64_t lastBlockHeight = targetLastBlock->getHeight();

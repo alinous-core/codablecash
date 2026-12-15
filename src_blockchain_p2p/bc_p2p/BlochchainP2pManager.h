@@ -29,6 +29,7 @@ class AbstractNodeCommand;
 class P2pRequestProcessor;
 class AbstractClientNotifyCommand;
 class AbstractConsensusNodeCommand;
+class NodeNotifyActiveSyncCommand;
 
 class BlochchainP2pManager : public IPubsubConnectionListener {
 public:
@@ -62,7 +63,7 @@ public:
 	void bloadCastHighPriorityWithinZone(uint16_t zoneSelf, const ArrayList<NodeIdentifier>* excludeNodeIds, const AbstractConsensusNodeCommand* command, P2pRequestProcessor* processor);
 	void bloadCastHighPriorityAllZones(const ArrayList<NodeIdentifier>* excludeNodeIds, const AbstractConsensusNodeCommand* command, P2pRequestProcessor* processor);
 
-
+	void bloadCastSyncCommand(const NodeNotifyActiveSyncCommand* command, P2pRequestProcessor* processor);
 
 	void broadCastToClients(AbstractClientNotifyCommand* commnad, P2pRequestProcessor* processor);
 

@@ -50,21 +50,22 @@ public:
 	static const UnicodeString KEY_BLOCK_VERSION_MAJOR;
 	static const UnicodeString KEY_BLOCK_VERSION_MINOR;
 	static const UnicodeString KEY_BLOCK_VERSION_PATCH;
+	static const UnicodeString KEY_NET_TYPE;
 
 public:
 	void addZone(uint16_t zone);
 
 private:
-	CodablecashBlockchain(const File* baseDir, uint16_t zoneSelf, uint16_t numZones);
+	CodablecashBlockchain(const File* baseDir, uint16_t zoneSelf, uint16_t numZones, uint8_t netType);
 	void initBlankchain();
 	void initZonesStore();
 	void initZone(uint16_t zone);
 
 public:
-	explicit CodablecashBlockchain(const File* baseDir);
+	explicit CodablecashBlockchain(const File* baseDir, uint8_t netType);
 	virtual ~CodablecashBlockchain();
 
-	static void createBlankBlockchain(const File* baseDir, uint16_t zoneSelf, uint16_t numZones);
+	static void createBlankBlockchain(const File* baseDir, uint16_t zoneSelf, uint16_t numZones, uint8_t netType);
 
 	void open();
 	void close() noexcept;
@@ -101,7 +102,7 @@ private:
 	void fireBlockAdded(MemPoolTransaction* memTrx, const Block* block);
 	void fireBlockHeaderAdded(MemPoolTransaction* memTrx, const BlockHeader* header);
 
-	void saveCondig();
+	void saveConfig();
 	void loadCondig();
 
 private:

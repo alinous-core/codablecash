@@ -18,6 +18,8 @@
 #include "bc/CodablecashSystemParam.h"
 
 #include "bc_p2p_client/P2pClientConnectionException.h"
+
+#include "bc/BlockchainSoftwareVersion.h"
 using namespace codablecash;
 
 TEST_GROUP(TestP2pClientPingGroup) {
@@ -44,7 +46,7 @@ TEST(TestP2pClientPingGroup, case01){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 
@@ -77,7 +79,7 @@ TEST(TestP2pClientPingGroup, case02_err){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 
@@ -121,7 +123,7 @@ TEST(TestP2pClientPingGroup, case03){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 

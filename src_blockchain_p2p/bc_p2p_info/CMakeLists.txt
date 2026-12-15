@@ -7,7 +7,7 @@ set(__src
 	P2pNodeRecord.cpp
 	P2pNodeRecordDataFactory.cpp
 	P2pNodeRecordReference.cpp
-	P2PZoneConnectionInfo.cpp
+	P2pNodeSyncBuffer.cpp
 	ZoneNodeKey.cpp
 	ZoneNodeKeyFactory.cpp
 )

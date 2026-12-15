@@ -39,7 +39,7 @@ public:
 
 	void setNetworkConfig(const CodablecashNetworkNodeConfig* nwconfig);
 
-	bool initBlank(uint16_t zoneSelf, int numZones);
+	bool initBlank(uint16_t zoneSelf, int numZones, uint8_t netType = 0);
 	bool generateNetwork(uint16_t zoneSelf);
 	void startNetwork(INetworkSeeder* seeder, bool pending);
 	void syncNetwork();

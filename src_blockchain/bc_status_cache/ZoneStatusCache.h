@@ -125,6 +125,8 @@ private:
 
 	FinalizedDataCache* finalizedCache;
 	LockinManager* lockinManager;
+
+	// FIXME [consensus] remove
 	VoteManager* voteManager;
 
 	int requestedNewShards;

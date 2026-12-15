@@ -21,6 +21,7 @@
 #include "bc_p2p_cmd/LoginClientCommand.h"
 
 #include "../../test_utils/TestPortSelection.h"
+#include "bc/BlockchainSoftwareVersion.h"
 
 using namespace codablecash;
 
@@ -52,7 +53,7 @@ TEST(TestP2pClientConnectionGroup, case01){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 
@@ -107,7 +108,7 @@ TEST(TestP2pClientConnectionGroup, case02_err){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 

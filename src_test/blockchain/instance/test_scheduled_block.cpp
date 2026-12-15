@@ -30,6 +30,8 @@
 #include "bc_memorypool/MemoryPool.h"
 
 #include "bc_memorypool/MemPoolTransaction.h"
+
+#include "bc/BlockchainSoftwareVersion.h"
 using namespace codablecash;
 
 
@@ -55,7 +57,7 @@ TEST(TestScheduledBlockGroup, case01){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 

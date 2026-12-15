@@ -23,6 +23,7 @@
 #include "base_timestamp/SystemTimestamp.h"
 #include "bc/CodablecashSystemParam.h"
 
+#include "bc/BlockchainSoftwareVersion.h"
 using namespace codablecash;
 
 TEST_GROUP(TestInstanceFrameworkGroup) {
@@ -55,7 +56,7 @@ TEST(TestInstanceFrameworkGroup, case02){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 	}
 
@@ -111,11 +112,11 @@ TEST(TestInstanceFrameworkGroup, case01){
 	DebugDefaultLogger logger;
 	{
 		CodablecashNodeInstance inst(baseDir, &logger, &config);
-		bool bl = inst.initBlankInstance(0, 1);
+		bool bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == true);
 
 		// This test throws Exception
-		bl = inst.initBlankInstance(0, 1);
+		bl = inst.initBlankInstance(0, 1, BlockchainSoftwareVersion::MAIN_NET);
 		CHECK(bl == false);
 	}
 

@@ -13,6 +13,11 @@
 
 #include "base/UnicodeString.h"
 
+#include "bc/BlockchainSoftwareVersionChecker.h"
+
+#include "bc_p2p_cmd_network/NodeNetworkInfo.h"
+
+#include "bc_p2p_processor/DnsListCheckCommandMessage.h"
 
 namespace codablecash {
 
@@ -55,8 +60,23 @@ void NetworkInfoProcessor::shutdown() {
 }
 
 void NetworkInfoProcessor::requestDnsCheck(const NodeNetworkInfo *nodeNetInfo) {
-	DnsCheckCommandMessage* commandMessage = new DnsCheckCommandMessage();
-	commandMessage->setNodeInfo(nodeNetInfo);
+	const BlockchainSoftwareVersion* systemVer = this->processor->getVersion();
+	const BlockchainSoftwareVersion* version = nodeNetInfo->getVersion();
+
+	if(BlockchainSoftwareVersionChecker::checkVersion(systemVer, version)){
+		DnsCheckCommandMessage* commandMessage = new DnsCheckCommandMessage();
+		commandMessage->setNodeInfo(nodeNetInfo);
+
+		int num = this->serial % this->executor->size();
+		this->serial++;
+
+		this->executor->addCommandMessage(commandMessage, num);
+	}
+}
+
+void NetworkInfoProcessor::requestDnsListCheck(const ArrayList<P2pNodeRecord> *list) {
+	DnsListCheckCommandMessage* commandMessage = new DnsListCheckCommandMessage();
+	commandMessage->setList(list);
 
 	int num = this->serial % this->executor->size();
 	this->serial++;

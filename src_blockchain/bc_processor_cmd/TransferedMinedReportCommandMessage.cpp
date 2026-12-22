@@ -105,15 +105,6 @@ void TransferedMinedReportCommandMessage::process(CentralProcessor *processor) {
 
 	ExceptionThrower<BlockValidationException>::throwExceptionIfCondition(zoneSelf != zone, L"The block must be within same zone.", __FILE__, __LINE__);
 
-	// [consensus]check if the block time is after PoSLimit
-	{
-		uint64_t height = header->getHeight();
-		SystemTimestamp* limit = ctrl->getPosVoteLimit(zone, height); __STP(limit);
-		const SystemTimestamp* blockGenerated = header->getTimestamp();
-
-		ExceptionThrower<BlockValidationException>::throwExceptionIfCondition(blockGenerated->compareTo(limit) > 0, L"The block time must be after PoSLimit", __FILE__, __LINE__);
-	}
-
 	// [multishard mine]
 	NodeIdentifierSource* networkKey = requestProcessor->getNetworkKey();
 	bool dataAdded = importBlock(memPool, ctrl, p2pManager, networkKey, logger, config);

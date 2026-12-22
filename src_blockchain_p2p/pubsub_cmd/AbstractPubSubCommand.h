@@ -57,7 +57,6 @@ public:
 	static const constexpr uint32_t TYPE_NODE_DOWNLOAD_TRANSACTIONS{307};
 
 	// Consensus Commands
-	static const constexpr uint32_t TYPE_CONSENSUS_REPORT_NONCE_CALCULATED{350};
 	static const constexpr uint32_t TYPE_CONSENSUS_SEND_VOTE_TRANSACTION{351};
 	static const constexpr uint32_t TYPE_CONSENSUS_SEND_NOTIFY_ZONE_EXTEND_REQUEST{352};
 

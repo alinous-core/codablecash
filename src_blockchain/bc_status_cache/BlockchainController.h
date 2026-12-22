@@ -117,9 +117,6 @@ public:
 
 	const VoterEntry* getVoterEntry(const NodeIdentifier* nodeId);
 
-	bool registerBlockHeader4Limit(uint16_t zone, const BlockHeader* header, const CodablecashSystemParam* param);
-	SystemTimestamp* getPosVoteLimit(uint16_t zone, uint64_t lastHeight);
-
 	ISystemLogger* getLogger() const noexcept {
 		return this->logger;
 	}

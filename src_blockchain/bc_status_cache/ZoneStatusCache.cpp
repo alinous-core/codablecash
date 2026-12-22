@@ -44,9 +44,9 @@
 
 #include "bc_status_cache_lockin/LockinManager.h"
 
-#include "bc_status_cache_vote/VoteManager.h"
-
 #include "bc_status_cache/BlockchainStatusCache.h"
+
+#include "bc_block_head_listner/BlockHeadListner.h"
 
 namespace codablecash {
 
@@ -61,12 +61,11 @@ ZoneStatusCache::ZoneStatusCache(const File* baseDir, uint16_t zone, bool header
 	this->baseDir = baseDir->get(&name);
 
 	this->headBlockDetector = new HeadBlockDetector(logger);
+	this->blockHeadListner = new BlockHeadListner(this->baseDir);
 	this->statusStore = nullptr;
 
 	this->finalizedCache = new FinalizedDataCache(this->baseDir);
 	this->lockinManager = new LockinManager(this->baseDir);
-
-	this->voteManager = new VoteManager(this->baseDir, config);
 
 	this->ticketPrice = config->getTicketPriceDefault(1L);
 	this->requestedNewShards = 0;
@@ -83,11 +82,11 @@ ZoneStatusCache::ZoneStatusCache(const File *baseDir, uint16_t zone, ISystemLogg
 	this->baseDir = baseDir->get(&name);
 
 	this->headBlockDetector = new HeadBlockDetector(logger);
+	this->blockHeadListner = new BlockHeadListner(this->baseDir);
 	this->statusStore = nullptr;
 
 	this->finalizedCache = new FinalizedDataCache(this->baseDir);
 	this->lockinManager = new LockinManager(this->baseDir);
-	this->voteManager = new VoteManager(this->baseDir, config);
 
 	this->ticketPrice = 0;
 	this->requestedNewShards = 0;
@@ -120,7 +119,8 @@ void ZoneStatusCache::initBlank() {
 
 	this->finalizedCache->initBlank();
 	this->lockinManager->initBlank();
-	this->voteManager->initBlank();
+
+	this->blockHeadListner->initBlank();
 }
 
 void ZoneStatusCache::open() {
@@ -129,7 +129,8 @@ void ZoneStatusCache::open() {
 
 	this->finalizedCache->open();
 	this->lockinManager->open();
-	this->voteManager->open();
+
+	this->blockHeadListner->open();
 }
 
 void ZoneStatusCache::close() {
@@ -150,10 +151,10 @@ void ZoneStatusCache::close() {
 		this->lockinManager = nullptr;
 	}
 
-	if(this->voteManager != nullptr){
-		this->voteManager->close();
-		delete this->voteManager;
-		this->voteManager = nullptr;
+	if(this->blockHeadListner != nullptr){
+		this->blockHeadListner->close();
+		delete this->blockHeadListner;
+		this->blockHeadListner = nullptr;
 	}
 }
 
@@ -373,14 +374,6 @@ Block* ZoneStatusCache::fetchScheduledBlock() {
 
 Block* ZoneStatusCache::getScheduledBlock() {
 	return this->headBlockDetector->getScheduledBlock();
-}
-
-bool ZoneStatusCache::registerBlockHeader4Limit(const BlockHeader *header, const CodablecashSystemParam *param) {
-	return this->voteManager->registerBlockHeader(header, param);
-}
-
-SystemTimestamp* ZoneStatusCache::getPosVoteLimit(uint64_t lastHeight) {
-	return this->voteManager->getPosVoteLimit(lastHeight);
 }
 
 RemoteUtxoRepository* ZoneStatusCache::getRemoteUtxoRepository() const noexcept {

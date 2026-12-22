@@ -162,11 +162,7 @@ void DetectVotingTicketCommandMessage::putTransaction(const BlockHeader *header2
 			// broad cast
 			uint16_t zone = header2vote->getZone();
 
-			ArrayList<NodeIdentifier> list;
-			list.setDeleteOnExit(true);
-			command.makeHistoryExcludeList(&list);
-
-			p2pManager->bloadCastHighPriorityWithinZone(zone, &list, &command, p2pRequestProcessor);
+			p2pManager->bloadCastHighPriorityWithinZone(zone, nullptr, &command, p2pRequestProcessor);
 		}
 	}
 }

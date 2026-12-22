@@ -37,8 +37,8 @@ class HeadBlockDetectorCacheElement;
 class Block;
 class BlockBody;
 class BlockMerkleRoot;
-class ZoneStatusCache;
 
+// FIXME [consensus] HeadBlockDetector
 class HeadBlockDetector {
 public:
 	explicit HeadBlockDetector(ISystemLogger* logger);
@@ -63,19 +63,14 @@ public:
 
 private:
 	void addScheculedBlock(uint64_t height, const BlockHeaderId* headerId, ArrayList<BlockHeader>* children) const;
-	BlockBody* getBlockBody(const BlockMerkleRoot* root, uint64_t height, BlockBodyStoreManager* bodyManager) const;
 
 	BlockHeaderId* getFinalizedHeaderId(BlockHeaderStoreManager* headerStore, uint64_t finalizedHeight) const;
 
 	void handleVotes(const CodablecashSystemParam *config, IBlockchainStoreProvider* chain
 			, const ArrayList<BlockHeadElement>* list, const BlockHeader* header, int i);
-	void handleBody(const CodablecashSystemParam *config, BlockHeadElement* element, BlockBodyStoreManager* bodyManager, MemPoolTransaction* memTransaction, HeadBlockDetectorCacheElement* cacheElemet);
-
-	void normalizeHeadLength() noexcept;
 
 private:
 	ArrayList<BlockHead, BlockHeadCompare> headsList;
-	HeadBlockDetectorCache* cache;
 
 	BlockHead* selectedHead;
 	BlockHead* secondHead;

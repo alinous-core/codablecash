@@ -35,25 +35,6 @@ public:
 	virtual int binarySize() const;
 	virtual void toBinary(ByteBuffer* buff) const;
 	virtual void fromBinary(ByteBuffer* buff);
-
-	virtual bool validateCommand(CodablecashNodeInstance* inst, bool suspend) const;
-
-
-	void addHistory(uint16_t zone, const NodeIdentifier* nodeId, int protocol, const UnicodeString* host, uint32_t port, const BlockchainSoftwareVersion* version);
-	void addHistory(uint16_t zone, const NodeIdentifier* nodeId, const SystemTimestamp* timestamp, int protocol, const UnicodeString* host, uint32_t port, const BlockchainSoftwareVersion* version);
-
-	const ArrayList<NodeNetworkInfo>* getHistory() const noexcept {
-		return this->history;
-	}
-
-	void makeHistoryExcludeList(ArrayList<NodeIdentifier>* list) const;
-
-protected:
-	virtual bool validateHistory(const NodeNetworkInfo* his, const SystemTimestamp* lastTm, CodablecashNodeInstance *inst) const noexcept;
-	virtual bool validateCurrentTime(const SystemTimestamp* lastTm, CodablecashNodeInstance *inst) const noexcept;
-
-protected:
-	ArrayList<NodeNetworkInfo>* history;
 };
 
 } /* namespace codablecash */

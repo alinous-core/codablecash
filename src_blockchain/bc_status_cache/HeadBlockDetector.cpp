@@ -9,8 +9,6 @@
 #include "bc_status_cache/BlockHead.h"
 #include "bc_status_cache/BlockHeadElement.h"
 #include "bc_status_cache/BlockStack.h"
-#include "bc_status_cache/HeadBlockDetectorCacheElement.h"
-#include "bc_status_cache/HeadBlockDetectorCache.h"
 #include "bc_status_cache/BlockStackElement.h"
 
 #include "bc_block/Block.h"
@@ -46,7 +44,6 @@ namespace codablecash {
 
 HeadBlockDetector::HeadBlockDetector(ISystemLogger* logger) {
 	this->logger = logger;
-	this->cache = new HeadBlockDetectorCache();
 	this->selectedHead = nullptr;
 	this->secondHead = nullptr;
 	this->scheduledBlock = nullptr;
@@ -57,8 +54,6 @@ HeadBlockDetector::~HeadBlockDetector() {
 
 	delete this->scheduledBlock;
 	this->scheduledBlock = nullptr;
-
-	delete this->cache;
 }
 
 void HeadBlockDetector::reset() noexcept {
@@ -70,8 +65,6 @@ void HeadBlockDetector::reset() noexcept {
 
 	delete this->secondHead;
 	this->secondHead = nullptr;
-
-	this->cache->reset();
 }
 
 void HeadBlockDetector::setScheduledBlock(const Block *block) {
@@ -145,6 +138,7 @@ void HeadBlockDetector::buildHeads(uint16_t zone, IBlockchainStoreProvider *chai
 			BlockHead* head = stack.createBlockHead();
 			this->headsList.addElement(head);
 
+			// goto branch after add head
 			stack.gotoBranch();
 		}
 		else{ // add children
@@ -159,9 +153,6 @@ void HeadBlockDetector::buildHeads(uint16_t zone, IBlockchainStoreProvider *chai
 			stack.push(element);
 		}
 	}
-
-	// normalize
-	normalizeHeadLength();
 }
 
 void HeadBlockDetector::addScheculedBlock(uint64_t height,	const BlockHeaderId *headerId, ArrayList<BlockHeader> *children) const {
@@ -171,45 +162,6 @@ void HeadBlockDetector::addScheculedBlock(uint64_t height,	const BlockHeaderId *
 
 	if(parentHeight == height && headerId->equals(scheduledHeaderId)){
 		children->addElement(dynamic_cast<BlockHeader*>(header->copyData()));
-	}
-}
-
-BlockBody* HeadBlockDetector::getBlockBody(const BlockMerkleRoot *root, uint64_t height, BlockBodyStoreManager* bodyManager) const {
-	if(this->scheduledBlock != nullptr){
-		const BlockHeader* header = this->scheduledBlock->getHeader();
-		uint64_t scheduledHeight = header->getHeight();
-		const BlockMerkleRoot* r = header->getMerkleRoot();
-
-		if(scheduledHeight == height && r->equals(root)){
-			return dynamic_cast<BlockBody*>(this->scheduledBlock->getBody()->copyData());
-		}
-	}
-
-	return bodyManager->getBlockBody(root, height);
-}
-
-void HeadBlockDetector::normalizeHeadLength() noexcept {
-	int length = 0;
-
-	{
-		int maxLoop = this->headsList.size();
-		for(int i = 0; i != maxLoop; ++i){
-			const BlockHead* head = this->headsList.get(i);
-			int size = head->size();
-
-			if(size > length){
-				length = size;
-			}
-		}
-	}
-
-	{
-		int maxLoop = this->headsList.size();
-		for(int i = 0; i != maxLoop; ++i){
-			BlockHead* head = this->headsList.get(i);
-
-			head->normalizeWithlength(length);
-		}
 	}
 }
 
@@ -272,8 +224,8 @@ void HeadBlockDetector::selectChain() {
 		this->secondHead = this->headsList.get(maxLoop - 2)->copyOriginalBlockHead();
 	}
 
-	headsList.deleteElements();
-	headsList.reset();
+	this->headsList.deleteElements();
+	this->headsList.reset();
 
 #ifdef __DEBUG__
 	{
@@ -319,120 +271,8 @@ void HeadBlockDetector::evaluateHead(uint16_t zone, BlockHead *head,
 		const BlockHeaderId* headerId = header->getId();
 		uint64_t height = header->getHeight();
 
-		// use cache
-		{
-			const HeadBlockDetectorCacheElement* cacheElement = this->cache->getCache(headerId);
-			if(cacheElement != nullptr){
-				cacheElement->export2BlockHeadElement(element, memTransaction, headerOnly);
-				continue;
-			}
-		}
-
-		HeadBlockDetectorCacheElement* cacheElemet = new HeadBlockDetectorCacheElement(); __STP(cacheElemet);
-
 		// vote
 		handleVotes(config, chain, list, header, i);
-
-		// memory pool
-		if(!headerOnly){
-			BlockBodyStoreManager* bodyManager = chain->getBlockBodyStoreManager(zone);
-
-			// transactions mev
-			handleBody(config, element, bodyManager, memTransaction, cacheElemet);
-		}
-
-		// register cache
-		cacheElemet->importBlockHeadElement(element);
-		this->cache->registerCache(headerId, __STP_MV(cacheElemet));
-	}
-}
-
-void HeadBlockDetector::handleBody(const CodablecashSystemParam *config, BlockHeadElement* element, BlockBodyStoreManager* bodyManager
-		, MemPoolTransaction* memTransaction, HeadBlockDetectorCacheElement* cacheElemet) {
-	const BlockHeader* header = element->getBlockHeader();
-	uint64_t height = header->getHeight();
-
-	const BlockMerkleRoot* root = header->getMerkleRoot();
-
-	// body from generated block
-	BlockBody* body = getBlockBody(root, height, bodyManager); __STP(body);
-	assert(body != nullptr);
-
-	{
-		const ArrayList<AbstractControlTransaction>* list = body->getControlTransactions();
-		int maxLoop = list->size();
-		for(int i = 0; i != maxLoop; ++i){
-			AbstractControlTransaction* trx = list->get(i);
-			const TransactionId* trxId = trx->getTransactionId();
-
-
-			if(!trx->canAddMempool()){
-				continue;
-			}
-			if(memTransaction->hasControlTransaction(trxId) /*|| !trx->canAddMempool()*/){
-				element->hasTransactionInMemoryPool();
-			}
-			else {
-				element->hasNoTransactionInMemoryPool();
-			}
-
-			memTransaction->consume(trxId);
-			cacheElemet->consume(trxId);
-		}
-	}
-	{
-		const ArrayList<AbstractInterChainCommunicationTansaction>* list = body->getInterChainCommunicationTransactions();
-		int maxLoop = list->size();
-		for(int i = 0; i != maxLoop; ++i){
-			AbstractInterChainCommunicationTansaction* trx = list->get(i);
-			const TransactionId* trxId = trx->getTransactionId();
-
-			if(memTransaction->hasInterChainCommunicationTansaction(trxId) || !trx->canAddMempool()){
-				element->hasTransactionInMemoryPool();
-			}
-			else {
-				element->hasNoTransactionInMemoryPool();
-			}
-
-			memTransaction->consume(trxId);
-			cacheElemet->consume(trxId);
-		}
-	}
-	{
-		const ArrayList<AbstractBalanceTransaction>* list = body->getBalanceTransactions();
-		int maxLoop = list->size();
-		for(int i = 0; i != maxLoop; ++i){
-			AbstractBalanceTransaction* trx = list->get(i);
-			const TransactionId* trxId = trx->getTransactionId();
-
-			if(memTransaction->hasBalanceTransaction(trxId) || !trx->canAddMempool()){
-				element->hasTransactionInMemoryPool();
-			}
-			else {
-				element->hasNoTransactionInMemoryPool();
-			}
-
-			memTransaction->consume(trxId);
-			cacheElemet->consume(trxId);
-		}
-	}
-	{
-		const ArrayList<AbstractSmartcontractTransaction>* list = body->getSmartcontractTransactions();
-		int maxLoop = list->size();
-		for(int i = 0; i != maxLoop; ++i){
-			AbstractSmartcontractTransaction* trx = list->get(i);
-			const TransactionId* trxId = trx->getTransactionId();
-
-			if(memTransaction->hasSmartcontractTransaction(trxId) || !trx->canAddMempool()){
-				element->hasTransactionInMemoryPool();
-			}
-			else {
-				element->hasNoTransactionInMemoryPool();
-			}
-
-			memTransaction->consume(trxId);
-			cacheElemet->consume(trxId);
-		}
 	}
 }
 

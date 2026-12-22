@@ -6,13 +6,10 @@ set(__src
 	BlockchainStatusCache.cpp
 	BlockHead.cpp
 	BlockHeadElement.cpp
-	BlockHeadElementPadding.cpp
 	BlockIdChangedException.cpp
 	BlockStack.cpp
 	BlockStackElement.cpp
 	HeadBlockDetector.cpp
-	HeadBlockDetectorCache.cpp
-	HeadBlockDetectorCacheElement.cpp
 	IBlockchainStoreProvider.cpp
 	ZoneStatusCache.cpp
 )

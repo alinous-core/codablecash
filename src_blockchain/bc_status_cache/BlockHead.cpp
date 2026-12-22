@@ -16,8 +16,6 @@
 
 #include "bc/ISystemLogger.h"
 
-#include "bc_status_cache/BlockHeadElementPadding.h"
-
 #include "base/ArrayList.h"
 #include "base/UnicodeString.h"
 #include "base/StackRelease.h"
@@ -59,17 +57,6 @@ BlockHead* BlockHead::copyOriginalBlockHead() const noexcept {
 	}
 
 	return __STP_MV(newHead);
-}
-
-void BlockHead::normalizeWithlength(int length) {
-	int maxLoop = this->list.size();
-
-	int paddingSize = length - maxLoop;
-	for(int i = 0; i != paddingSize; ++i){
-		BlockHeadElementPadding* pad = new BlockHeadElementPadding();
-
-		this->list.addElement(pad);
-	}
 }
 
 void BlockHead::add(const BlockHeader *header) noexcept {

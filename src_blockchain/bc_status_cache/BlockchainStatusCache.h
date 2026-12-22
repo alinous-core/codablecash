@@ -122,9 +122,6 @@ public:
 
 	void requestPosVote(uint16_t zone, uint64_t calculatedNonceHeight, CodablecashBlockchain* blockchain);
 
-	bool registerBlockHeader4Limit(uint16_t zone, const BlockHeader* header, const CodablecashSystemParam* param);
-	SystemTimestamp* getPosVoteLimit(uint16_t zone, uint64_t lastHeight);
-
 	LockinManager* getLockInManager(uint16_t zone) const noexcept;
 
 	void setShardExtentionValidator(const AbstractShardExtentionValidator* validator) noexcept;

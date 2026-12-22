@@ -210,7 +210,7 @@ void BlockchainStatusCache::postBlockAdded(const Block *block, CodablecashBlockc
 		reportFinalizing(zone, block, chain);
 	}
 
-	// report mining(PoW)
+	//  FIXME [consensus] report mining(PoW)
 	{
 		StackUnlocker __lock(this->memberLock, __FILE__, __LINE__);
 		if(this->powManager != nullptr){
@@ -225,6 +225,7 @@ void BlockchainStatusCache::onBlockHeaderAdded(MemPoolTransaction *memTrx, const
 	ZoneStatusCache* cache = this->zoneList.get(zone);
 	cache->updateBlockStatus(memTrx, chain, this->config);
 
+	// FIXME [consensus] header finalize
 	int votePerBlock = this->config->getVotePerBlock();
 	if(header->isFinalizing(votePerBlock)){
 		reportHeaderFinalizing(zone, header, chain);
@@ -234,7 +235,7 @@ void BlockchainStatusCache::onBlockHeaderAdded(MemPoolTransaction *memTrx, const
 /*
 void BlockchainStatusCache::postBlockHeaderAdded(const BlockHeader *block, CodablecashBlockchain *chain) {
 }*/
-
+//  FIXME [consensus] header finalize
 void BlockchainStatusCache::reportHeaderFinalizing(uint16_t zone, const BlockHeader *header, CodablecashBlockchain *chain) const noexcept {
 	ZoneStatusCache* cache = this->zoneList.get(zone);
 
@@ -491,18 +492,6 @@ UtxoData* BlockchainStatusCache::findUtxo(uint16_t zone, const UtxoId *utxoId) c
 	ZoneStatusCache* cache = this->zoneList.get(zone);
 
 	return cache->findUtxo(utxoId);
-}
-
-bool BlockchainStatusCache::registerBlockHeader4Limit(uint16_t zone, const BlockHeader *header, const CodablecashSystemParam *param) {
-	ZoneStatusCache* cache = this->zoneList.get(zone);
-
-	return cache->registerBlockHeader4Limit(header, param);
-}
-
-SystemTimestamp* BlockchainStatusCache::getPosVoteLimit(uint16_t zone, uint64_t lastHeight) {
-	ZoneStatusCache* cache = this->zoneList.get(zone);
-
-	return cache->getPosVoteLimit(lastHeight);
 }
 
 LockinManager* BlockchainStatusCache::getLockInManager(uint16_t zone) const noexcept {

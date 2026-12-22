@@ -44,6 +44,8 @@ PoWStartCalculateCommandMessage::~PoWStartCalculateCommandMessage() {
 
 }
 
+
+// FIXME [consensus] replace and remove
 void PoWStartCalculateCommandMessage::process(PoWManager *manager) {
 	BlockGenerator* generator = manager->getBlockGenerator();
 
@@ -66,22 +68,6 @@ void PoWStartCalculateCommandMessage::process(PoWManager *manager) {
 		targetLastBlock = dynamic_cast<BlockHeader*>(lastHeader->copyData());
 	}
 	__STP(targetLastBlock);
-
-	// FIXME [consensus] wait for Pos Limit
-	BlockchainController* ctrl = generator->getBlockchainController();
-	if(ctrl != nullptr){
-		uint64_t lastBlockHeight = targetLastBlock->getHeight();
-		uint16_t zone = targetLastBlock->getZone();
-
-		SystemTimestamp* limit = ctrl->getPosVoteLimit(zone, lastBlockHeight); __STP(limit);
-		SystemTimestamp now;
-		if(limit != nullptr && limit->compareTo(&now) > 0){
-			// [Consensusu] Wait
-			Os::usleep(200 * 1000);
-			manager->resendMinerRequest();
-			return;
-		}
-	}
 
 	// gnerate new Block to mine
 	const BlockHeaderId* lastBlockHeaderId = targetLastBlock->getId();

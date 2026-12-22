@@ -94,66 +94,33 @@ BlockchainController::~BlockchainController() {
 }
 
 bool BlockchainController::addBlock(const Block *block) {
+	MemPoolTransaction* memTrx = this->memoryPool->begin(); __STP(memTrx);
 	{
-		BlockHeader* header = block->getHeader();
-
-		UnicodeString* strId = header->getId()->toString(); __STP(strId);
-
-		UnicodeString message(L"[Add Block] Height: ");
-		message.append((int64_t)header->getHeight());
-		message.append(L" Header Id: ").append(strId);
-
-		this->logger->log(&message);
+		StackWriteLock __lock(this->rwLock, __FILE__, __LINE__);
 
 		{
+			BlockHeader* header = block->getHeader();
 			uint16_t zone = header->getZone();
-			registerBlockHeader4Limit(zone, header, this->config);
-		}
-	}
+			uint64_t height = header->getHeight();
+			const BlockHeaderId* headerId = header->getId();
 
-	{
-		MemPoolTransaction* memTrx = this->memoryPool->begin(); __STP(memTrx);
-		{
-			StackWriteLock __lock(this->rwLock, __FILE__, __LINE__);
-
-			{
-				BlockHeader* header = block->getHeader();
-				uint16_t zone = header->getZone();
-				uint64_t height = header->getHeight();
-				const BlockHeaderId* headerId = header->getId();
-
-				BlockHeaderStoreManager* headerManager = this->blockchain->getHeaderManager(zone);
-				BlockHeader* h = headerManager->getHeader(headerId, height); __STP(h);
-				if(h != nullptr){
-					return false;
-				}
+			BlockHeaderStoreManager* headerManager = this->blockchain->getHeaderManager(zone);
+			BlockHeader* h = headerManager->getHeader(headerId, height); __STP(h);
+			if(h != nullptr){
+				return false;
 			}
-
-			this->blockchain->addBlock(memTrx, block);
-
-			// it must execute here, because finalizer updates head status
-			this->blockchain->firePostBlockAdded(block);
 		}
+
+		this->blockchain->addBlock(memTrx, block);
+
+		// it must execute here, because finalizer updates head status
+		this->blockchain->firePostBlockAdded(block);
 	}
 
 	return true;
 }
 
 bool BlockchainController::addBlockHeader(const BlockHeader *header) {
-	{
-		UnicodeString* strId = header->getId()->toString(); __STP(strId);
-
-		UnicodeString message(L"[Add Block Header] Height: ");
-		message.append((int64_t)header->getHeight());
-		message.append(L" Header Id: ").append(strId);
-
-		this->logger->log(&message);
-
-		{
-			uint16_t zone = header->getZone();
-			registerBlockHeader4Limit(zone, header, this->config);
-		}
-	}
 
 	MemPoolTransaction* memTrx = this->memoryPool->begin(); __STP(memTrx);
 	{
@@ -801,18 +768,6 @@ Block* BlockchainController::__fetechScheduledBlock() {
 Block* BlockchainController::__getScheduledBlock() {
 	uint16_t zoneSelf = this->statusCache->getZoneSelf();
 	return this->statusCache->getScheduledBlock(zoneSelf);
-}
-
-bool BlockchainController::registerBlockHeader4Limit(uint16_t zone,	const BlockHeader *header, const CodablecashSystemParam *param) {
-	StackWriteLock __lock(this->rwLock, __FILE__, __LINE__);
-
-	return this->statusCache->registerBlockHeader4Limit(zone, header, param);
-}
-
-SystemTimestamp* BlockchainController::getPosVoteLimit(uint16_t zone, uint64_t lastHeight) {
-	StackWriteLock __lock(this->rwLock, __FILE__, __LINE__);
-
-	return this->statusCache->getPosVoteLimit(zone, lastHeight);
 }
 
 void BlockchainController::requestPosVote(uint16_t zone, uint64_t calculatedNonceHeight) {

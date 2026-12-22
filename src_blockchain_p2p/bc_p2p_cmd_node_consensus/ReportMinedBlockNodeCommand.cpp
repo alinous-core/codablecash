@@ -108,23 +108,6 @@ AbstractCommandResponse* ReportMinedBlockNodeCommand::executeAsNode(BlockchainNo
 		const BlockHeaderId* headerId = header->getLastHeaderId();
 
 
-		// [consensus] validate Pos and header time
-		{
-			uint16_t zone = header->getZone();
-			uint64_t lastHeight = header->getHeight() - 1;
-			SystemTimestamp* limitTm = ctrl->getPosVoteLimit(zone, lastHeight); __STP(limitTm);
-
-			if(lastHeight > 1){
-				ExceptionThrower<BlockValidationException>::throwExceptionIfCondition(limitTm == nullptr
-						, L"Block must be generated after the Pos Time Limit.", __FILE__, __LINE__);
-
-				const SystemTimestamp* blockTm = header->getTimestamp();
-
-				ExceptionThrower<BlockValidationException>::throwExceptionIfCondition(blockTm->compareTo(limitTm) < 0
-						, L"Block must be generated after the Pos Time Limit.", __FILE__, __LINE__);
-			}
-		}
-
 		// check if has blockchain
 		bool alreadyHasChain = false;
 		{
@@ -135,15 +118,6 @@ AbstractCommandResponse* ReportMinedBlockNodeCommand::executeAsNode(BlockchainNo
 		}
 
 		if(!alreadyHasChain){
-			// register header for PoS limit
-			{
-				const BlockHeader* header = this->data->getHeader();
-				uint16_t zone = header->getZone();
-				CodablecashSystemParam* param = inst->getCodablecashSystemParam();
-
-				ctrl->registerBlockHeader4Limit(zone, header, param);
-			}
-
 			processor->addHistory(this->data);
 
 			CentralProcessor* centralProcessor = inst->getCentralProcessor();

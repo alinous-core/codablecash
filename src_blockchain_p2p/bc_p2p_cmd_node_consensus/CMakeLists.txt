@@ -3,7 +3,6 @@
 set(__src
 	AbstractConsensusNodeCommand.cpp
 	ReportMinedBlockNodeCommand.cpp
-	ReportNonceCalculatedNodeCommand.cpp
 	SendTransactionNodeCommand.cpp
 	SendVoteTransactionNodeCommand.cpp
 )

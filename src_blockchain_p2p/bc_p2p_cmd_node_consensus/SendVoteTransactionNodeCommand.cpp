@@ -133,34 +133,6 @@ AbstractCommandResponse* SendVoteTransactionNodeCommand::executeAsNode(Blockchai
 			// bload cast
 			BlochchainP2pManager* manager = inst->getBlochchainP2pManager();
 			{
-				const BlockchainSoftwareVersion* version = inst->getVersion();
-				SendVoteTransactionNodeCommand command(*this);
-				command.setTransactionTransferData(this->data);
-
-				NodeIdentifierSource* nwkey = processor->getNetworkKey();
-				{
-					uint16_t zone = inst->getZoneSelf();
-					NodeIdentifier nodeId = nwkey->toNodeIdentifier();
-
-					int protocol = manager->getProtocol();
-					const UnicodeString* host = manager->getHost();
-					uint32_t port = manager->getPort();
-
-					command.addHistory(zone, &nodeId, protocol, host, port, version);
-				}
-
-				command.sign(nwkey);
-
-				// make list to exclude broad cast
-				ArrayList<NodeIdentifier> list;
-				list.setDeleteOnExit(true);
-				command.makeHistoryExcludeList(&list);
-
-				// broadcast
-				manager->bloadCastHighPriorityWithinZone(zoneSelf, &list, &command, processor);
-			}
-
-			{
 				ClientNotifyNewTransactionCommand command;
 				command.setTransactionTransferData(this->data);
 				command.sign(inst->getNetworkKey());

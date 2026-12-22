@@ -166,7 +166,7 @@ void FinalizedDataCache::importControlTransactions(const BlockHeader *header, co
 			RegisterTicketTransaction* regTicketTrx = dynamic_cast<RegisterTicketTransaction*>(trx);
 			importRegisterTicketTransaction(header, body, regTicketTrx, context);
 		}
-		else if(type == AbstractBlockchainTransaction::TRX_TYPE_VOTE_BLOCK){
+		else if(type == AbstractBlockchainTransaction::TRX_TYPE_VOTE_BLOCK){ // FIXME [consensus] vote block on Finalize
 			VoteBlockTransaction* voteTrx = dynamic_cast<VoteBlockTransaction*>(trx);
 			importVoteBlockTransaction(header, body, voteTrx, context);
 		}

@@ -46,7 +46,6 @@ public:
 	int size() const noexcept {
 		return this->list.size();
 	}
-	void normalizeWithlength(int length);
 
 	void logStatus(ISystemLogger* logger) const;
 

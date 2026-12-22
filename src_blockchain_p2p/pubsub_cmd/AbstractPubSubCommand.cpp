@@ -40,7 +40,6 @@
 #include "bc_p2p_cmd_node/DownloadOmittedBlockBodyNodeCommand.h"
 
 #include "bc_p2p_cmd_node_consensus/ReportMinedBlockNodeCommand.h"
-#include "bc_p2p_cmd_node_consensus/ReportNonceCalculatedNodeCommand.h"
 #include "bc_p2p_cmd_node_consensus/SendTransactionNodeCommand.h"
 #include "bc_p2p_cmd_node_consensus/SendVoteTransactionNodeCommand.h"
 
@@ -149,9 +148,6 @@ AbstractPubSubCommand* AbstractPubSubCommand::createFromBinary(ByteBuffer *buff)
 		ret = new DownloadTransactionsNodeCommand();
 		break;
 
-	case TYPE_CONSENSUS_REPORT_NONCE_CALCULATED:
-		ret = new ReportNonceCalculatedNodeCommand();
-		break;
 	case TYPE_CONSENSUS_SEND_VOTE_TRANSACTION:
 		ret = new SendVoteTransactionNodeCommand();
 		break;

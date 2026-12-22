@@ -39,6 +39,7 @@ class LockinManager;
 class BlockHeaderStoreManager;
 class VoteManager;
 class RemoteUtxoRepository;
+class BlockHeadListner;
 
 class ZoneStatusCache {
 public:
@@ -94,9 +95,6 @@ public:
 
 	UtxoData* findUtxo(const UtxoId* utxoId) const;
 
-	bool registerBlockHeader4Limit(const BlockHeader* header, const CodablecashSystemParam* param);
-	SystemTimestamp* getPosVoteLimit(uint64_t lastHeight);
-
 	int getRequestedNewShards() const noexcept {
 		return this->requestedNewShards;
 	}
@@ -118,16 +116,13 @@ private:
 
 	uint64_t ticketPrice;
 
-
 	File* baseDir;
 	StatusStore* statusStore;
 	HeadBlockDetector* headBlockDetector;
+	BlockHeadListner* blockHeadListner;
 
 	FinalizedDataCache* finalizedCache;
 	LockinManager* lockinManager;
-
-	// FIXME [consensus] remove
-	VoteManager* voteManager;
 
 	int requestedNewShards;
 	// zones

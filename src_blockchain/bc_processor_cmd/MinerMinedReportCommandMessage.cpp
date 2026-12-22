@@ -25,7 +25,6 @@
 #include "bc_p2p/BlochchainP2pManager.h"
 
 #include "bc_p2p_cmd_node_consensus/ReportMinedBlockNodeCommand.h"
-#include "bc_p2p_cmd_node_consensus/ReportNonceCalculatedNodeCommand.h"
 
 #include "bc_p2p_cmd_client_notify/ClientNotifyBlockMinedCommand.h"
 
@@ -70,30 +69,7 @@ void MinerMinedReportCommandMessage::process(CentralProcessor *processor) {
 
 	BlockHeaderTransferData* data = BlockHeaderTransferData::createFromBlock(this->block); __STP(data);
 
-	// FIXME[concensus] remove register header for PoS limit
-	{
-		const BlockHeader* header = data->getHeader();
-		uint16_t zone = header->getZone();
-
-		ctrl->registerBlockHeader4Limit(zone, header, config);
-	}
-
-
 	if(p2pRequestProcessor != nullptr && p2pManager != nullptr){
-		// FIXME[concensus] remove notify PoS ticket time limits
-		{
-			ReportNonceCalculatedNodeCommand cmd;
-			const BlockHeader* header = data->getHeader();
-			cmd.setHeader(header);
-
-			// sign
-			NodeIdentifierSource* nwkey = p2pRequestProcessor->getNetworkKey();
-			cmd.sign(nwkey);
-
-			ArrayList<NodeIdentifier> list;
-			p2pManager->bloadCastHighPriorityAllZones(&list, &cmd, p2pRequestProcessor);
-		}
-
 		// add to history
 		p2pRequestProcessor->addHistory(data);
 

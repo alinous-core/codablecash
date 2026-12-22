@@ -176,7 +176,7 @@ void P2pZone::generateHighPriorityTransferRequest(const ArrayList<NodeIdentifier
 		BlockchainNodeHandshake* nodeHandshake = this->nodeslist.get(i);
 		const NodeIdentifier* nodeId = nodeHandshake->getNodeId();
 
-		if(!isExcluded(excludeNodeIds, nodeId)){
+		if(excludeNodeIds == nullptr || !isExcluded(excludeNodeIds, nodeId)){
 			nodeTransferProcessor->reserveTransferHighPriority(nodeId, command);
 		}
 	}
